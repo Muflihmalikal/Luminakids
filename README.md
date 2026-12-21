@@ -1,58 +1,169 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Lumina Kids – Website Ujian Lomba Akademik
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Website ujian online untuk lomba akademik siswa SD yang diselenggarakan komunitas **Lumina Kids**. Peserta mendaftar, membayar, lalu mengerjakan ujian IPAS, Matematika, Bahasa Inggris, dan kategori lain yang ditambahkan panitia.
 
-## About Laravel
+> Status: dalam pengembangan. Kebutuhan lengkap ada di dokumen SRS (versi terbaru 1.5).
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Fitur Utama
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- Pendaftaran peserta dengan persetujuan orang tua/wali
+- Pilih satu, beberapa, atau semua kategori lomba, dengan diskon paket
+- Pembayaran lewat Midtrans (QRIS, virtual account, e-wallet)
+- Setelah lunas: token ujian, jadwal pengerjaan, dan tautan grup WhatsApp orang tua/wali
+- Ujian online: pilihan ganda, pilihan ganda kompleks, dan esai
+- Info durasi dan jumlah soal sebelum ujian, timer dihitung di server, jawaban tersimpan otomatis
+- Audit log: pindah tab atau aplikasi dicatat tanpa menghentikan ujian
+- Penilaian otomatis (PG) dan manual (esai), skor akhir dapat diunduh dalam PDF
+- Dashboard monitoring untuk stakeholder
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Peran Pengguna
 
-## Learning Laravel
+| Peran | Tugas |
+| --- | --- |
+| Peserta | Mendaftar, membayar, mengerjakan ujian, mengunduh skor |
+| Admin/Panitia | Mengelola kategori, jadwal, peserta, pembayaran, dan token |
+| Pembuat soal | Mengelola bank soal |
+| Korektor | Menilai soal esai |
+| Stakeholder | Memantau lomba, mengatur harga, paket, dan diskon |
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+Stakeholder dan admin bisa jadi orang yang sama, jadi satu akun boleh memiliki lebih dari satu peran.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Aturan Penting
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+- PG kompleks mendapat poin penuh hanya jika semua pilihan tepat, tanpa nilai sebagian.
+- Pelanggaran (pindah tab/aplikasi) hanya dicatat dan tidak mengurangi skor.
+- Perubahan harga atau diskon tidak mengubah invoice yang sudah dibuat.
+- Kunci jawaban tidak pernah dikirim ke browser peserta.
 
-## Agentic Development
+## Teknologi
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+| Bagian | Pilihan |
+| --- | --- |
+| Backend | Laravel 13 (PHP 8.3 minimal, disarankan 8.4) |
+| Tampilan | Blade + Bootstrap 5 (lewat CDN, tanpa Node.js dan npm) |
+| Database | MySQL |
+| Pembayaran | Midtrans (`midtrans/midtrans-php`) |
+| Ekspor PDF | DomPDF (`barryvdh/laravel-dompdf`) |
+
+## Memulai
+
+### Prasyarat
+
+- PHP 8.4 (minimal 8.3), Composer 2, MySQL, dan Git
+- Node.js dan npm **tidak diperlukan**
+
+### Lingkungan lokal
+
+Kedua komputer berbeda sistem operasi. Pilih salah satu sesuai komputer masing-masing.
+
+| Komputer | Pilihan | Catatan |
+| --- | --- | --- |
+| Windows | Laragon (versi Full) | PHP, Composer, dan MySQL dalam satu installer |
+| macOS | Laravel Herd (gratis) + MySQL terpisah | Herd gratis tidak menyertakan MySQL. Pasang lewat DBngin atau Homebrew |
+| Windows dan macOS | Laravel Sail (Docker) | Lingkungan identik di kedua komputer. Di Windows butuh WSL2 |
+
+**Yang wajib sama di kedua komputer:** PHP 8.4, versi mayor MySQL, dan Composer 2. Cek dengan:
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+php -v
+composer -V
+mysql --version
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### Instalasi
 
-## Contributing
+Di Windows, gunakan Git Bash, PowerShell, atau terminal Laragon.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+git clone [URL-REPOSITORI]
+cd [NAMA-FOLDER]
+composer install
+cp .env.example .env
+php artisan key:generate
+```
 
-## Code of Conduct
+Di Windows CMD, ganti `cp .env.example .env` dengan `copy .env.example .env`.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Buat database di MySQL:
 
-## Security Vulnerabilities
+```sql
+CREATE DATABASE lumina_kids CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Lanjutkan:
 
-## License
+```bash
+php artisan migrate --seed
+php artisan serve
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Aplikasi berjalan di `http://127.0.0.1:8000`.
+
+### Pengaturan `.env`
+
+Isi nilai berikut di file `.env`. Jangan pernah mengunggah file `.env` ke GitHub.
+
+```env
+APP_NAME="Lumina Kids"
+APP_URL=http://127.0.0.1:8000
+
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=lumina_kids
+DB_USERNAME=[user]
+DB_PASSWORD=[password]
+
+# Midtrans (gunakan kunci sandbox saat pengembangan)
+MIDTRANS_SERVER_KEY=[server-key]
+MIDTRANS_CLIENT_KEY=[client-key]
+MIDTRANS_IS_PRODUCTION=false
+```
+
+Menguji notifikasi pembayaran dari Midtrans ke komputer lokal membutuhkan alamat publik sementara, misalnya lewat ngrok.
+
+### Paket utama
+
+Dipasang sekali oleh yang membuat proyek. Setelah itu cukup `composer install`.
+
+```bash
+composer require midtrans/midtrans-php
+composer require barryvdh/laravel-dompdf
+```
+
+### Catatan PDF (DomPDF)
+
+- Tambahkan `<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>` di template PDF agar huruf tampil benar.
+- Logo dan gambar memakai file lokal, bukan alamat internet.
+- Gunakan tata letak sederhana (tabel atau blok). Hindari flexbox dan grid.
+
+## Dua Komputer: Windows dan macOS
+
+- Gunakan `.gitattributes` dan `.editorconfig` dari repositori agar akhir baris sama (LF).
+- Nama file dan kelas harus persis sama huruf besar-kecilnya. Windows dan macOS tidak membedakannya, tetapi server Linux membedakan.
+- Pakai fungsi path Laravel (`base_path()`, `storage_path()`), jangan menulis garis miring terbalik (`\`).
+- Commit `composer.lock`, dan gunakan `composer install`, bukan `composer update`.
+
+Aturan lengkapnya ada di `docs/ALUR_KERJA.md`.
+
+## Dokumentasi
+
+| Dokumen | Isi |
+| --- | --- |
+| `docs/SRS.md` | Kebutuhan perangkat lunak, use case, ERD, flowchart |
+| `docs/PROMPT_DESAINER.md` | Panduan dan prompt untuk desainer |
+| `docs/ALUR_KERJA.md` | Alur kerja tim: branch, commit, pull request, review |
+
+## Berkontribusi
+
+Baca `docs/ALUR_KERJA.md` sebelum membuat branch atau pull request.
+
+## Tim
+
+| Nama | Komputer | Fokus |
+| --- | --- | --- |
+| M. Muflih Rafiansyah Fendy | Windows | pembayaran, ujian |
+| Alya Fakhrun Nisa | MacBook | landing page peserta, admin, PDF |
+
+## Lisensi
+*_*
