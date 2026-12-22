@@ -1,6 +1,6 @@
 # Software Requirements Specification (SRS): Website Ujian Lomba Akademik
 
-Versi 1.5 · 17 Desember 2026 · Draf untuk ditinjau stakeholder
+Versi 1.6 · 17 Desember 2026 ·
 
 ## Daftar Isi
 
@@ -13,6 +13,7 @@ Versi 1.5 · 17 Desember 2026 · Draf untuk ditinjau stakeholder
 7. [Antarmuka Sistem](#7-antarmuka-sistem)
 8. [Kebutuhan Data](#8-kebutuhan-data)
 9. [Kriteria Penerimaan](#9-kriteria-penerimaan)
+10. [Struktur Folder Proyek](#10-struktur-folder-proyek)
 
 ## 1. Pendahuluan
 
@@ -227,7 +228,7 @@ Prioritas: **Wajib** (harus ada), **Penting** (sebaiknya ada), **Opsional** (jik
 | ID | Kebutuhan | Prioritas |
 | --- | --- | --- |
 | FR-23 | Halaman persiapan menampilkan durasi, jumlah soal, tipe soal, dan aturan | Wajib |
-| FR-24 | Token hanya berlaku untuk akun, kategori, dan jadwal terkait | Wajib |
+| FR-24 | Token hanya berlaku untuk satu akun pada satu kategori, sesuai jadwalnya, dan tidak dapat membuka ujian kategori lain | Wajib |
 | FR-25 | Hanya satu sesi aktif per peserta | Wajib |
 | FR-26 | Waktu ujian dihitung di server | Wajib |
 | FR-27 | Navigasi soal dengan penanda dijawab, belum dijawab, dan ragu-ragu | Penting |
@@ -270,6 +271,12 @@ Prioritas: **Wajib** (harus ada), **Penting** (sebaiknya ada), **Opsional** (jik
 | FR-49 | Mengekspor laporan ke PDF atau Excel | Penting |
 | FR-50 | Satu akun dapat berperan sebagai stakeholder dan admin. Peran stakeholder sendiri hanya dapat mengubah harga, paket, dan diskon. | Wajib |
 
+### 4.9 Halaman Publik
+
+| ID | Kebutuhan | Prioritas |
+| --- | --- | --- |
+| FR-53 | Beranda profil lomba dengan navbar, pengenalan lomba, daftar kategori, cara mendaftar, dan kontak panitia, serta tombol Daftar dan Masuk | Wajib |
+
 ## 5. Aturan Bisnis
 
 | ID | Aturan |
@@ -283,6 +290,8 @@ Prioritas: **Wajib** (harus ada), **Penting** (sebaiknya ada), **Opsional** (jik
 | BR-07 | Jika skor sama, peserta dengan waktu pengerjaan lebih singkat berada di peringkat atas |
 | BR-08 | Pelanggaran hanya menjadi catatan dan tidak memengaruhi skor atau status peserta |
 | BR-09 | Perubahan harga atau diskon tidak mengubah invoice yang sudah dibuat |
+| BR-10 | Setiap token hanya terhubung ke satu pendaftaran, yaitu satu peserta pada satu kategori. Token tidak dapat membuka ujian kategori lain |
+| BR-11 | Jumlah token seorang peserta sama dengan jumlah kategori yang diikutinya dan sudah lunas. Peserta yang mengikuti 2 lomba mendapat tepat 2 token |
 
 ## 6. Kebutuhan Non-Fungsional
 
@@ -348,6 +357,17 @@ Setiap pendaftaran paling banyak memiliki satu sesi ujian.
 | audit_log | id, sesi_id, kejadian, waktu, durasi, ip, perangkat, browser |
 | pengguna_peran | pengguna_id, peran |
 
+**Aturan token dan keunikan data:**
+
+- Satu baris `pendaftaran` mewakili satu peserta pada satu kategori. Token disimpan di baris itu, sehingga satu pendaftaran hanya punya satu token.
+- Peserta yang mengikuti 2 lomba memiliki tepat 2 pendaftaran dan 2 token. Tidak ada token lain yang dapat dibuat.
+- Pasangan `peserta_id` dan `kategori_id` di tabel `pendaftaran` harus unik. Karena itu `peserta_id` tetap disimpan di `pendaftaran`, walau juga ada di `invoice`.
+- `token` harus unik di seluruh sistem dan baru terisi setelah invoice berstatus Lunas.
+- `pendaftaran_id` di `sesi_ujian` harus unik, sehingga satu pendaftaran hanya punya satu sesi ujian.
+- Saat peserta memasukkan token, sistem mencari pendaftarannya, lalu memeriksa bahwa pendaftaran itu milik akun yang login, jadwalnya sedang berlangsung, dan invoice-nya Lunas.
+- Soal yang dimuat hanya soal dari `kategori_id` pada pendaftaran itu, sehingga token tidak dapat membuka ujian kategori lain.
+- Jika invoice Kedaluwarsa atau Gagal, pendaftaran yang terhubung dengan invoice itu dibatalkan agar peserta dapat mendaftar lagi.
+
 ## 9. Kriteria Penerimaan
 
 1. Peserta yang belum lunas tidak dapat melihat token, grup WA, dan jadwal pengerjaan.
@@ -360,3 +380,115 @@ Setiap pendaftaran paling banyak memiliki satu sesi ujian.
 8. Uji beban 1.000 peserta bersamaan berjalan tanpa jawaban yang hilang.
 9. PDF skor dapat diunduh setelah hasil dipublikasikan.
 10. Akun yang hanya berperan stakeholder dapat mengubah harga, paket, dan diskon, tetapi tidak data lain. Akun dengan dua peran mendapat hak keduanya.
+11. Peserta yang mengikuti 2 lomba mendapat tepat 2 token, dan setiap token hanya dapat membuka ujian kategorinya sendiri.
+12. Beranda profil lomba dapat dibuka tanpa login dan menampilkan pengenalan, kategori, cara mendaftar, dan kontak panitia.
+
+## 10. Struktur Folder Proyek
+
+Proyek memakai Laravel 13 dengan Blade dan Bootstrap 5. Controller dan view dikelompokkan per peran, dan logika bisnis ditaruh di folder `Services`.
+
+```text
+lumina-kids/
+├── .github/
+│   ├── pull_request_template.md
+│   └── ISSUE_TEMPLATE/
+│       ├── fitur.md
+│       └── bug.md
+├── docs/
+│   ├── SRS.md
+│   ├── PROMPT_DESAINER.md
+│   ├── ALUR_KERJA.md
+│   └── desain/
+│       ├── README.md                  ← link Figma dan link mockup
+│       └── aset/                      ← logo asli dan hasil ekspor desain
+├── app/
+│   ├── Enums/                         ← Peran, StatusPembayaran, TipeSoal
+│   ├── Http/
+│   │   ├── Controllers/
+│   │   │   ├── Publik/                ← BerandaController
+│   │   │   ├── Auth/                  ← registrasi, login
+│   │   │   ├── Peserta/               ← PendaftaranController, PembayaranController,
+│   │   │   │                            DashboardController, SkorController
+│   │   │   ├── Ujian/                 ← PersiapanController, UjianController, AuditLogController
+│   │   │   ├── Admin/                 ← KategoriController, SoalController,
+│   │   │   │                            PembayaranController, KoreksiController, HasilController
+│   │   │   ├── Monitoring/            ← DashboardController, HargaPaketController
+│   │   │   └── Webhook/               ← MidtransController
+│   │   ├── Middleware/                ← CekPeran, CekSesiUjian
+│   │   └── Requests/                  ← Form Request, satu subfolder per area
+│   ├── Models/
+│   ├── Policies/
+│   ├── Providers/
+│   └── Services/
+│       ├── Pembayaran/                ← MidtransService, HargaService
+│       ├── Ujian/                     ← TokenService, SesiUjianService, PenilaianService
+│       └── Pdf/                       ← SkorPdfService
+├── bootstrap/                         ← bawaan Laravel, jangan diubah
+├── config/                            ← bawaan Laravel
+├── database/
+│   ├── migrations/
+│   ├── factories/
+│   └── seeders/                       ← hanya data contoh, bukan data peserta asli
+├── public/
+│   ├── css/
+│   │   └── app.css                    ← warna dan gaya Lumina Kids di atas Bootstrap
+│   ├── js/
+│   │   ├── ujian.js                   ← timer, simpan otomatis, deteksi pindah tab
+│   │   └── pembayaran.js              ← pemanggilan Midtrans Snap
+│   └── images/
+│       └── logo-lumina-kids.png
+├── resources/
+│   └── views/
+│       ├── layouts/                   ← app, ujian, admin, pdf
+│       ├── components/                ← kartu-lomba, chip-status, nomor-soal, timer
+│       ├── partials/                  ← navbar, footer, pesan-notifikasi
+│       ├── publik/                    ← beranda
+│       ├── auth/
+│       ├── peserta/                   ← pilih-lomba, pembayaran, dashboard, hasil
+│       ├── ujian/                     ← persiapan, soal
+│       ├── admin/                     ← kategori, soal, pembayaran, koreksi
+│       ├── monitoring/                ← dashboard, harga-paket
+│       └── pdf/                       ← skor.blade.php (template DomPDF)
+├── routes/
+│   ├── web.php
+│   └── console.php
+├── storage/                           ← bawaan Laravel
+├── tests/
+│   ├── Feature/                       ← tes alur: daftar, bayar, ujian, skor
+│   └── Unit/                          ← tes hitungan harga, penilaian PG kompleks
+├── .editorconfig
+├── .env.example
+├── .gitattributes
+├── .gitignore
+├── artisan
+├── composer.json
+├── composer.lock
+├── phpunit.xml
+└── README.md
+```
+
+### 10.1 Letak Fitur
+
+| Fitur | Controller | Service | View |
+| --- | --- | --- | --- |
+| Beranda profil lomba (FR-53) | `Publik/BerandaController` | tidak ada | `publik/beranda` |
+| Registrasi dan login (UC-01) | `Auth/` | tidak ada | `auth/` |
+| Pilih lomba dan bayar (UC-02) | `Peserta/PendaftaranController`, `Peserta/PembayaranController` | `HargaService`, `MidtransService` | `peserta/pilih-lomba`, `peserta/pembayaran` |
+| Notifikasi Midtrans | `Webhook/MidtransController` | `MidtransService` | tidak ada |
+| Token, jadwal, grup WA (UC-03) | `Peserta/DashboardController` | `TokenService` | `peserta/dashboard` |
+| Ujian (UC-04) | `Ujian/` | `SesiUjianService` | `ujian/` |
+| Skor PDF (UC-05) | `Peserta/SkorController` | `SkorPdfService` | `pdf/skor` |
+| Kategori dan jadwal (UC-06) | `Admin/KategoriController` | tidak ada | `admin/kategori` |
+| Soal (UC-07) | `Admin/SoalController` | tidak ada | `admin/soal` |
+| Koreksi esai (UC-08) | `Admin/KoreksiController` | `PenilaianService` | `admin/koreksi` |
+| Monitoring (UC-09) | `Monitoring/DashboardController` | tidak ada | `monitoring/` |
+| Harga dan paket (UC-10) | `Monitoring/HargaPaketController` | `HargaService` | `monitoring/harga-paket` |
+
+### 10.2 Aturan Struktur
+
+- **Controller tipis.** Hitungan harga, pembuatan token, penilaian, dan pemanggilan Midtrans ditaruh di `Services`, supaya mudah dites dan dipakai ulang.
+- **Satu folder per peran** di `Controllers` dan `views`, jadi folder `peserta`, `admin`, dan `monitoring` tidak tercampur.
+- **`Enums`** berisi daftar pilihan tetap (peran, status pembayaran, tipe soal) dalam satu kelas PHP, supaya tidak ada salah ketik teks seperti `lunas` atau `Lunas` di banyak tempat.
+- **CSS dan JS langsung di folder `public`** karena proyek tidak memakai Node.js. Bootstrap tetap dari CDN, dan hanya gaya sendiri yang ada di `app.css`.
+- **Penamaan:** kelas memakai PascalCase sesuai nama file, sedangkan folder dan file view memakai huruf kecil dengan tanda hubung.
+- **Nama tabel:** tabel di bagian 8 memakai bahasa Indonesia tunggal. Laravel secara bawaan mencari nama jamak bahasa Inggris, jadi setiap model perlu mendeklarasikan nama tabelnya. Tabel `pengguna` memakai `users` dan model `User` bawaan Laravel.
