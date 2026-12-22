@@ -1,0 +1,29 @@
+<nav class="navbar navbar-expand-lg navbar-lk sticky-top">
+    <div class="container-fluid px-4">
+        <a class="navbar-brand" href="{{ url('/') }}">
+            <img src="{{ asset('images/logo.png') }}" alt="Lumina Kids" height="40">
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuUtama"
+                aria-controls="menuUtama" aria-expanded="false" aria-label="Buka menu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="menuUtama">
+            <ul class="navbar-nav mx-auto gap-lg-4 menu-tengah">
+                <li class="nav-item"><a class="nav-link" href="{{ url('/#bidang-lomba') }}">Bidang Lomba</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url('/#alur-pendaftaran') }}">Alur Pendaftaran</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url('/#jadwal') }}">Jadwal</a></li>
+            </ul>
+
+            <div class="d-flex flex-column flex-lg-row gap-2 mt-3 mt-lg-0">
+                <a href="{{ url('/register') }}" class="btn btn-primary">
+                    <i class="bi bi-person-check" aria-hidden="true"></i> Daftar Lomba
+                </a>
+                <a href="{{ url('/login') }}" class="btn btn-masuk">
+                    <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Sign In
+                </a>
+            </div>
+        </div>
+    </div>
+</nav>
