@@ -1,0 +1,163 @@
+/* Lumina Kids, tema untuk Bootstrap 5.3. Muat SETELAH bootstrap.min.css */
+@import url("https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=Source+Code+Pro:wght@600&display=swap");
+
+:root {
+  --lk-navy: #172A86;
+  --lk-accent: #F5C530;
+  --lk-on-accent: #14213D;
+  --lk-accent-soft: #FFF8DF;
+  --lk-muted: #E9EFFD;
+  --lk-shadow: 0 6px 20px rgba(23, 42, 134, .06);
+
+  --bs-primary: #1E5EE0;    --bs-primary-rgb: 30, 94, 224;
+  --bs-success: #17794F;    --bs-success-rgb: 23, 121, 79;
+  --bs-warning: #937300;    --bs-warning-rgb: 147, 115, 0;
+  --bs-danger: #BA1A1A;     --bs-danger-rgb: 186, 26, 26;
+  --bs-secondary: #55607A;  --bs-secondary-rgb: 85, 96, 122;
+
+  --bs-primary-bg-subtle: #EEF3FF;  --bs-primary-text-emphasis: #172A86;  --bs-primary-border-subtle: #DCE3F2;
+  --bs-success-bg-subtle: #E7F6EE;  --bs-success-text-emphasis: #125E3D;  --bs-success-border-subtle: #BFE3D0;
+  --bs-warning-bg-subtle: #FFF8DF;  --bs-warning-text-emphasis: #584400;  --bs-warning-border-subtle: #F3E2A0;
+  --bs-danger-bg-subtle: #FFEDEA;   --bs-danger-text-emphasis: #690005;   --bs-danger-border-subtle: #F6C7C0;
+
+  --bs-body-font-family: "Nunito", system-ui, sans-serif;
+  --bs-font-monospace: "Source Code Pro", Consolas, monospace;
+  --bs-body-font-size: .9375rem;
+  --bs-body-font-weight: 500;
+  --bs-body-line-height: 1.47;
+  --bs-body-color: #14213D;          --bs-body-color-rgb: 20, 33, 61;
+  --bs-body-bg: #F4F7FF;             --bs-body-bg-rgb: 244, 247, 255;
+  --bs-secondary-color: #55607A;
+  --bs-heading-color: #172A86;
+  --bs-link-color: #1E5EE0;          --bs-link-color-rgb: 30, 94, 224;
+  --bs-link-hover-color: #172A86;    --bs-link-hover-color-rgb: 23, 42, 134;
+  --bs-border-color: #DCE3F2;
+  --bs-border-radius-sm: .5rem;
+  --bs-border-radius: .75rem;
+  --bs-border-radius-lg: 1rem;
+  --bs-border-radius-xl: 1.25rem;
+  --bs-focus-ring-color: rgba(30, 94, 224, .3);
+}
+
+/* Tipografi */
+h1, h2, .h1, .h2 { font-weight: 800; letter-spacing: -.25px; line-height: 1.25; }
+h3, h4, h5, h6, .h3, .h4, .h5, .h6 { font-weight: 700; line-height: 1.35; }
+h1, .h1 { font-size: 1.875rem; }
+h2, .h2 { font-size: 1.625rem; }
+h3, .h3 { font-size: 1.5rem; }
+h4, .h4 { font-size: 1.25rem; }
+h5, .h5 { font-size: 1.125rem; }
+.display-lk { font-size: 1.875rem; font-weight: 800; line-height: 1.27; }
+@media (min-width: 768px) {
+  h1, .h1 { font-size: 2rem; }
+  .display-lk { font-size: 2.5rem; line-height: 1.2; }
+}
+
+/* Tombol: tinggi sentuh minimal 44px */
+.btn {
+  --bs-btn-font-weight: 700;
+  --bs-btn-font-size: 1rem;
+  --bs-btn-border-radius: .75rem;
+  --bs-btn-padding-x: 1.25rem;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  transition: background-color .12s ease-out, border-color .12s ease-out, color .12s ease-out;
+}
+.btn-sm { --bs-btn-font-size: .875rem; --bs-btn-padding-x: .875rem; }
+.btn-primary {
+  --bs-btn-bg: #1E5EE0;          --bs-btn-border-color: #1E5EE0;
+  --bs-btn-hover-bg: #172A86;    --bs-btn-hover-border-color: #172A86;
+  --bs-btn-active-bg: #172A86;   --bs-btn-active-border-color: #172A86;
+  --bs-btn-disabled-bg: #1E5EE0; --bs-btn-disabled-border-color: #1E5EE0;
+}
+.btn-outline-primary {
+  --bs-btn-color: #1E5EE0;        --bs-btn-border-color: #1E5EE0;
+  --bs-btn-hover-bg: #1E5EE0;     --bs-btn-hover-border-color: #1E5EE0;
+  --bs-btn-active-bg: #172A86;    --bs-btn-active-border-color: #172A86;
+  --bs-btn-disabled-color: #1E5EE0; --bs-btn-disabled-border-color: #1E5EE0;
+}
+.btn-success {
+  --bs-btn-bg: #17794F;        --bs-btn-border-color: #17794F;
+  --bs-btn-hover-bg: #125E3D;  --bs-btn-hover-border-color: #125E3D;
+  --bs-btn-active-bg: #125E3D; --bs-btn-active-border-color: #125E3D;
+}
+.btn-danger {
+  --bs-btn-bg: #BA1A1A;        --bs-btn-border-color: #BA1A1A;
+  --bs-btn-hover-bg: #93000A;  --bs-btn-hover-border-color: #93000A;
+  --bs-btn-active-bg: #93000A; --bs-btn-active-border-color: #93000A;
+}
+.btn-accent {
+  --bs-btn-color: #14213D;        --bs-btn-bg: #F5C530;        --bs-btn-border-color: #F5C530;
+  --bs-btn-hover-color: #14213D;  --bs-btn-hover-bg: #E3B41F;  --bs-btn-hover-border-color: #E3B41F;
+  --bs-btn-active-color: #14213D; --bs-btn-active-bg: #E3B41F; --bs-btn-active-border-color: #E3B41F;
+}
+
+/* Formulir */
+.form-control, .form-select, .input-group-text {
+  min-height: 44px;
+  font-size: 1rem;
+  border-color: var(--bs-border-color);
+}
+.form-control:focus, .form-select:focus, .form-check-input:focus {
+  border-color: #1E5EE0;
+  box-shadow: 0 0 0 .25rem var(--bs-focus-ring-color);
+}
+.form-label { font-size: .875rem; font-weight: 700; }
+.form-check-input:checked { background-color: #1E5EE0; border-color: #1E5EE0; }
+
+/* Kartu dan modal */
+.card {
+  --bs-card-bg: #fff;
+  --bs-card-border-color: #DCE3F2;
+  --bs-card-border-radius: 1rem;
+  --bs-card-inner-border-radius: calc(1rem - 1px);
+  --bs-card-spacer-x: 1.25rem;
+  --bs-card-spacer-y: 1.25rem;
+  box-shadow: var(--lk-shadow);
+}
+.card-highlight { border: 2px solid var(--lk-accent); border-radius: 1.25rem; }
+.modal { --bs-modal-border-radius: 1.25rem; --bs-modal-inner-border-radius: calc(1.25rem - 1px); }
+
+/* Navigasi */
+.navbar-lk { background: #fff; border-bottom: 1px solid #DCE3F2; padding-block: .75rem; }
+.navbar-lk .nav-link { color: #55607A; font-weight: 600; }
+.navbar-lk .nav-link:hover, .navbar-lk .nav-link.active { color: #172A86; font-weight: 700; }
+.btn-masuk {
+  --bs-btn-color: #172A86;        --bs-btn-border-color: #DCE3F2;       --bs-btn-bg: #fff;
+  --bs-btn-hover-color: #172A86;  --bs-btn-hover-border-color: #1E5EE0; --bs-btn-hover-bg: #EEF3FF;
+  --bs-btn-active-color: #172A86; --bs-btn-active-border-color: #1E5EE0; --bs-btn-active-bg: #EEF3FF;
+}
+.nav-pills { --bs-nav-pills-link-active-bg: #1E5EE0; }
+.pagination {
+  --bs-pagination-active-bg: #1E5EE0;
+  --bs-pagination-active-border-color: #1E5EE0;
+}
+
+/* Lencana, tabel, progres */
+.badge { border-radius: 9999px; font-weight: 700; padding: .45em .8em; }
+.text-bg-accent { color: var(--lk-on-accent) !important; background: var(--lk-accent) !important; }
+.bg-accent-soft { background: var(--lk-accent-soft); color: #584400; }
+.table { --bs-table-bg: #fff; --bs-table-hover-bg: #EEF3FF; vertical-align: middle; }
+.table thead th { background: var(--lk-muted); color: var(--lk-navy); font-weight: 700; }
+.progress { --bs-progress-bg: #E9EFFD; --bs-progress-bar-bg: #1E5EE0; --bs-progress-border-radius: 9999px; }
+
+/* Halaman ujian */
+.soal-teks { font-size: 1.25rem; font-weight: 700; line-height: 1.5; }
+.opsi-jawaban {
+  display: flex; align-items: center; gap: .75rem;
+  min-height: 56px; padding: .75rem 1rem;
+  background: #fff; border: 2px solid #DCE3F2; border-radius: .75rem;
+  font-size: 1.25rem; cursor: pointer;
+  transition: border-color .12s ease-out, background-color .12s ease-out;
+}
+.opsi-jawaban:hover { border-color: #1E5EE0; }
+.opsi-jawaban:has(input:checked) { border-color: #1E5EE0; background: #EEF3FF; }
+.opsi-jawaban:has(input:focus-visible) { outline: 3px solid #172A86; outline-offset: 2px; }
+.token-ujian { font-family: var(--bs-font-monospace); font-size: 1rem; font-weight: 600; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; scroll-behavior: auto !important; }
+}
