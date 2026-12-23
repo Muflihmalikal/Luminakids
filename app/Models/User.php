@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable(['name', 'email', 'password', 'no_wa'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -27,6 +27,23 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_aktif' => 'boolean',
+            'terakhir_login_at' => 'datetime',
         ];
+    }
+
+    public function peserta()
+    {
+        return $this->hasOne(Peserta::class);
+    }
+
+    public function peran()
+    {
+        return $this->hasMany(PenggunaPeran::class);
+    }
+
+    public function punyaPeran(string $peran): bool
+    {
+        return $this->peran()->where('peran', $peran)->exists();
     }
 }
