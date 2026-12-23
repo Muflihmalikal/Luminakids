@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class Peserta extends Model
 {
     protected $table = 'peserta';
+
     protected $fillable = [
         'tanggal_lahir',
         'sekolah',
@@ -15,8 +16,8 @@ class Peserta extends Model
         'nama_wali',
         'persetujuan_wali',
     ];
-    
-     protected function casts(): array
+
+    protected function casts(): array
     {
         return [
             'tanggal_lahir' => 'date',
@@ -24,6 +25,7 @@ class Peserta extends Model
             'persetujuan_wali' => 'boolean',
         ];
     }
+
     public function user()
     {
         return $this->belongsTo(User::class);

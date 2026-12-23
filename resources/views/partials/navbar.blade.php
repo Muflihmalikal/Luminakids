@@ -16,13 +16,25 @@
                 <li class="nav-item"><a class="nav-link" href="{{ url('/#jadwal') }}">Jadwal</a></li>
             </ul>
 
-            <div class="d-flex flex-column flex-lg-row gap-2 mt-3 mt-lg-0">
-                <a href="{{ url('/register') }}" class="btn btn-primary">
-                    <i class="bi bi-person-check" aria-hidden="true"></i> Daftar Lomba
-                </a>
-                <a href="{{ url('/login') }}" class="btn btn-masuk">
-                    <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Sign In
-                </a>
+            <div class="d-flex flex-column flex-lg-row align-items-lg-center gap-2 mt-3 mt-lg-0">
+                @guest
+                    <a href="{{ route('register') }}" class="btn btn-primary">
+                        <i class="bi bi-person-check" aria-hidden="true"></i> Daftar Lomba
+                    </a>
+                    <a href="{{ route('login') }}" class="btn btn-masuk">
+                        <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Sign In
+                    </a>
+                @endguest
+
+                @auth
+                    <span class="small text-nowrap">Halo, {{ auth()->user()->name }}</span>
+                    <form method="POST" action="{{ route('logout') }}" class="d-inline">
+                        @csrf
+                        <button type="submit" class="btn btn-outline-danger">
+                            <i class="bi bi-box-arrow-right" aria-hidden="true"></i> Keluar
+                        </button>
+                    </form>
+                @endauth
             </div>
         </div>
     </div>
