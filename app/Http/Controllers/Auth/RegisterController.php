@@ -26,6 +26,7 @@ class RegisterController extends Controller
             $user = User::create([
                 'name' => $data['nama'],
                 'email' => $data['email'],
+                'no_wa' => $data['no_wa'],
                 'password' => Hash::make($data['password']),
             ]);
 
