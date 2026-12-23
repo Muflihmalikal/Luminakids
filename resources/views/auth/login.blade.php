@@ -1,12 +1,22 @@
 @extends('layouts.app')
 
 @section('title', 'Masuk Akun — Lumina Kids')
+@section('tanpa-navbar', true)
+@section('tanpa-footer', true)
 
 @section('content')
-<div class="row justify-content-center align-items-center min-vh-50 py-3">
+<div class="row justify-content-center py-3 py-md-4">
     <div class="col-12 col-sm-10 col-md-7 col-lg-5">
+        <div class="mb-3">
+            <a href="{{ url('/') }}" class="text-decoration-none text-secondary small">
+                ← Kembali ke Beranda
+            </a>
+        </div>
+
         <div class="card border-0 shadow-sm rounded-4">
             <div class="card-body p-4 p-md-5">
+                <x-auth-toggle />
+
                 <div class="text-center mb-4">
                     <h1 class="h4 fw-bold mb-1">Masuk Akun</h1>
                     <p class="text-muted small mb-0">

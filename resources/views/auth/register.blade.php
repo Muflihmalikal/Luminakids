@@ -1,6 +1,8 @@
 @extends('layouts.app')
 
 @section('title', 'Daftar Peserta — Lumina Kids')
+@section('tanpa-navbar', true)
+@section('tanpa-footer', true)
 
 @section('content')
 <div class="py-3 py-md-4">
@@ -12,18 +14,9 @@
                 </a>
             </div>
 
-            <div class="card border-0 shadow-sm">
+            <div class="card border-0 shadow-sm rounded-4">
                 <div class="card-body p-4 p-md-5">
-                    <div class="d-flex gap-2 mb-4">
-                        <a href="{{ route('register') }}"
-                            class="btn btn-primary flex-fill d-flex align-items-center justify-content-center">
-                            Daftar Peserta
-                        </a>
-                        <a href="{{ url('/login') }}"
-                            class="btn btn-masuk flex-fill d-flex align-items-center justify-content-center">
-                            Masuk Akun
-                        </a>
-                    </div>
+                    <x-auth-toggle />
 
                     <h1 class="h4 fw-bold mb-1">Buat Akun Peserta</h1>
                     <p class="mb-4 text-secondary">
@@ -31,14 +24,14 @@
                     </p>
 
                     @if ($errors->any())
-                    <div class="alert alert-danger rounded-3" role="alert">
-                        <strong>Periksa kembali isianmu:</strong>
-                        <ul class="mb-0 mt-1 ps-3">
-                            @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
+                        <div class="alert alert-danger rounded-3" role="alert">
+                            <strong>Periksa kembali isianmu:</strong>
+                            <ul class="mb-0 mt-1 ps-3">
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
                     @endif
 
                     <form action="{{ route('register.store') }}" method="POST" novalidate>
@@ -65,7 +58,7 @@
                                     class="form-select @error('kelas') is-invalid @enderror" required>
                                     <option value="">Pilih Kelas</option>
                                     @for ($i = 1; $i <= 6; $i++)
-                                        <option value="{{ $i }}" @selected(old('kelas')==$i)>Kelas {{ $i }} SD</option>
+                                        <option value="{{ $i }}" @selected(old('kelas') == $i)>Kelas {{ $i }} SD</option>
                                     @endfor
                                 </select>
                             </div>
