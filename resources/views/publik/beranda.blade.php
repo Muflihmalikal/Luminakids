@@ -13,7 +13,7 @@
             <a href="#bidang-lomba" class="btn btn-masuk"><i class="bi bi-box-seam"></i> Lihat Paket Lomba</a>
         </div>
         <span class="badge bg-primary-subtle text-primary-emphasis me-2"><i class="bi bi-calendar-event"></i> Pelaksanaan: [TANGGAL]</span>
-        <span class="badge bg-primary-subtle text-primary-emphasis"><i class="bi bi-tag"></i> Mulai [HARGA]</span>
+        <span class="badge bg-primary-subtle text-primary-emphasis"><i class="bi bi-tag"></i> Mulai {{ $kategori->isEmpty() ? '-' : 'Rp' . number_format($kategori->min('biaya'), 0, ',', '.') }}</span>
     </div>
     <div class="col-lg-6">
         <div class="card p-2">
@@ -23,18 +23,25 @@
 </section>
 
 <section id="bidang-lomba" class="py-5">
-    <h2>Tiga Bidang Lomba Utama</h2>
-    <p class="text-secondary">Dibagi berdasarkan jenjang Kelas 1–3 (Level Dasar) dan Kelas 4–6 (Level Lanjut).</p>
+    <h2>Bidang Lomba Utama</h2>
+    <p class="text-secondary">Pilih bidang lomba sesuai jenjang kelas.</p>
     <div class="row g-4">
-        <div class="col-md-4">
-            <x-kartu-lomba ikon="bi-calculator" judul="Matematika Logika">Mengasah berhitung cepat, pola bilangan, dan pemecahan masalah cerita sehari-hari.</x-kartu-lomba>
-        </div>
-        <div class="col-md-4">
-            <x-kartu-lomba ikon="bi-eyedropper" judul="Sains & Eksplorasi">Pertanyaan seputar alam sekitar, makhluk hidup, energi, dan pengamatan sederhana.</x-kartu-lomba>
-        </div>
-        <div class="col-md-4">
-            <x-kartu-lomba ikon="bi-book" judul="Bahasa & Literasi">Memahami bacaan pendek, kosakata baku, dan menyusun kalimat yang runtut.</x-kartu-lomba>
-        </div>
+        @forelse ($kategori as $item)
+            @php
+                // Tabel kategori belum punya kolom ikon dan deskripsi, jadi ditebak dari nama
+                [$ikon, $deskripsi] = match (true) {
+                    str_contains($item->nama, 'Matematika') => ['bi-calculator', 'Mengasah berhitung cepat, pola bilangan, dan pemecahan masalah cerita sehari-hari.'],
+                    str_contains($item->nama, 'Sains') => ['bi-eyedropper', 'Pertanyaan seputar alam sekitar, makhluk hidup, energi, dan pengamatan sederhana.'],
+                    str_contains($item->nama, 'Bahasa') => ['bi-book', 'Memahami bacaan pendek, kosakata baku, dan menyusun kalimat yang runtut.'],
+                    default => ['bi-trophy', 'Uji kemampuanmu di bidang ini.'],
+                };
+            @endphp
+            <div class="col-md-4">
+                <x-kartu-lomba :ikon="$ikon" :judul="$item->nama" :kelas="$item->kelas" :biaya="$item->biaya">{{ $deskripsi }}</x-kartu-lomba>
+            </div>
+        @empty
+            <div class="col-12"><p class="text-secondary">Bidang lomba belum dibuka.</p></div>
+        @endforelse
     </div>
 </section>
 

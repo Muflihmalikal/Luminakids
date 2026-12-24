@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\Peran;
+use App\Models\Kategori;
 use App\Http\Controllers\Admin\KategoriController;
 use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\LoginController;
@@ -10,7 +11,9 @@ use App\Http\Middleware\CekPeran;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return view('publik.beranda');
+    return view('publik.beranda', [
+        'kategori' => Kategori::where('is_aktif', true)->orderBy('nama')->get(),
+    ]); 
 })->name('beranda');
 
 Route::middleware('guest')->group(function () {
