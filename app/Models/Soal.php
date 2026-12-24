@@ -19,8 +19,9 @@ class Soal extends Model
     {
         return $this->belongsTo(Kategori::class);
     }
+
     public function opsi()
-{
-    return $this->hasMany(Opsi::class);
-}
+    {
+        return $this->hasMany(Opsi::class);
+    }
 }

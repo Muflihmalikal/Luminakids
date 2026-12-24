@@ -15,7 +15,7 @@ class PenggunaSeeder extends Seeder
         foreach (['admin', 'pembuat_soal', 'korektor', 'stakeholder', 'peserta'] as $peran) {
             $user = User::firstOrCreate(
                 ['email' => "$peran@contoh.test"],
-                ['name' => 'Contoh ' . ucfirst(str_replace('_', ' ', $peran)), 'password' => 'password'] // otomatis di-hash
+                ['name' => 'Contoh '.ucfirst(str_replace('_', ' ', $peran)), 'password' => 'password'] // otomatis di-hash
             );
             $user->peran()->firstOrCreate(['peran' => $peran]);
         }

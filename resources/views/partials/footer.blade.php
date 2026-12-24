@@ -1,4 +1,4 @@
-<footer class="border-top bg-white py-3 mt-4">
+<footer class="border-top bg-white py-3 mt-auto">
     <div class="container-fluid px-4 d-flex flex-wrap align-items-center justify-content-between gap-2">
         <span class="text-secondary">© {{ date('Y') }} Lumina Kids • Kompetisi Akademik SD</span>
         <span class="d-flex align-items-center gap-2">
