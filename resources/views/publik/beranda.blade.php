@@ -10,7 +10,7 @@
         <p class="fs-5 text-secondary my-3">Lumina Kids menghadirkan ujian lomba Matematika, Sains, dan Literasi untuk siswa SD dengan soal ramah anak, tanpa tekanan layar penuh, dan laporan skor PDF resmi.</p>
         <div class="d-flex flex-wrap gap-2 mb-3">
             <a href="{{ url('/register') }}" class="btn btn-primary"><i class="bi bi-rocket-takeoff"></i> Daftar Sekarang</a>
-            <a href="#bidang-lomba" class="btn btn-masuk"><i class="bi bi-box-seam"></i> Lihat Paket Lomba</a>
+            <a href="{{ route('kategori.index') }}" class="btn btn-masuk"><i class="bi bi-box-seam"></i> Lihat Paket Lomba</a>
         </div>
         <span class="badge bg-primary-subtle text-primary-emphasis me-2"><i class="bi bi-calendar-event"></i> Pelaksanaan: [TANGGAL]</span>
         <span class="badge bg-primary-subtle text-primary-emphasis"><i class="bi bi-tag"></i> Mulai {{ $kategori->isEmpty() ? '-' : 'Rp' . number_format($kategori->min('biaya'), 0, ',', '.') }}</span>
@@ -40,7 +40,9 @@
                 <x-kartu-lomba :ikon="$ikon" :judul="$item->nama" :kelas="$item->kelas" :biaya="$item->biaya">{{ $deskripsi }}</x-kartu-lomba>
             </div>
         @empty
-            <div class="col-12"><p class="text-secondary">Bidang lomba belum dibuka.</p></div>
+            <div class="col-12">
+                <p class="text-secondary">Bidang lomba belum dibuka.</p>
+            </div>
         @endforelse
     </div>
 </section>
@@ -48,7 +50,7 @@
 <section id="alur-pendaftaran" class="card my-4">
     <div class="card-body row align-items-center g-4 p-4">
         <div class="col-lg-4">
-            <h2 class="h3">Alur Mudah untuk Orang Tua &amp; Siswa</h2>
+            <h2 class="h3">Alur Mudah untuk Orang Tua & Siswa</h2>
             <p class="text-secondary mb-0">Token, jadwal ujian, dan tautan grup WhatsApp resmi akan terbuka otomatis setelah pembayaran berstatus Lunas.</p>
         </div>
         <div class="col-lg-8">
