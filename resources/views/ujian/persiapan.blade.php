@@ -14,6 +14,27 @@
 
 @section('content')
 <div class="ujian-persiapan d-flex flex-column gap-3">
+     @if (session('error'))
+        <div class="alert alert-danger d-flex align-items-start gap-2 mb-0" role="alert">
+            <i class="bi bi-exclamation-octagon-fill mt-1 flex-shrink-0" aria-hidden="true"></i>
+            <div>{{ session('error') }}</div>
+        </div>
+    @endif
+
+    @if (! empty($peringatan))
+        <div class="alert {{ ($bisaLanjutkan ?? false) ? 'alert-info' : 'alert-warning' }} d-flex align-items-center justify-content-between flex-wrap gap-2 mb-0" role="alert">
+            <div class="d-flex align-items-start gap-2">
+                <i class="bi {{ ($bisaLanjutkan ?? false) ? 'bi-info-circle-fill' : 'bi-clock-history' }} mt-1 flex-shrink-0" aria-hidden="true"></i>
+                <div>{{ $peringatan }}</div>
+            </div>
+            @if (($bisaLanjutkan ?? false) && ! empty($sesiIni))
+                <a href="{{ route('ujian.kerjakan', ['pendaftaran' => $pendaftaran, 'sesi' => $sesiIni]) }}"
+                   class="btn btn-primary btn-sm">
+                    Lanjutkan Ujian
+                </a>
+            @endif
+        </div>
+    @endif
     {{-- 1. Informasi Ujian --}}
     <section class="ujian-card overflow-hidden" aria-labelledby="judul-informasi-ujian">
         <h2 id="judul-informasi-ujian" class="mb-0">
@@ -225,72 +246,89 @@
         </div>
     </div>
 
-    {{-- Baris 5 dan 6 --}}
-    <div class="row g-3">
-        {{-- 5. Konfirmasi Kesiapan Peserta --}}
-        <div class="col-12 col-sm-6 col-lg-7">
-            <section class="ujian-card h-100 p-3 p-md-4" aria-labelledby="judul-konfirmasi">
-                <h2 id="judul-konfirmasi" class="d-flex align-items-center gap-2 mb-3">
-                    <span class="ujian-icon-box is-blue" aria-hidden="true">
-                        <i class="bi bi-check-circle"></i>
-                    </span>
-                    <span class="ujian-card-title">
-                        <span class="d-none d-lg-inline">5. Konfirmasi Kesiapan Peserta</span>
-                        <span class="d-lg-none">5. Konfirmasi Kesiapan</span>
-                    </span>
-                </h2>
 
-                <label for="konfirmasi_siap" class="ujian-konfirmasi-card w-100">
-                    <input
-                        class="form-check-input"
-                        type="checkbox"
-                        id="konfirmasi_siap"
-                        name="konfirmasi_siap"
-                        value="1"
-                    >
-                    <span>
-                        Saya sudah membaca petunjuk, menyiapkan perangkat &amp; internet, dan siap mengerjakan
-                        ujian secara jujur serta mandiri.
-                    </span>
-                </label>
-            </section>
+   {{-- Baris 5 dan 6 --}}
+    <form method="POST"
+          action="{{ route('ujian.mulai', $pendaftaran) }}"
+          id="form-mulai-ujian"
+          data-bisa-mulai="{{ $bisaMulai ? '1' : '0' }}">
+        @csrf
+
+        <div class="row g-3">
+            {{-- 5. Konfirmasi Kesiapan Peserta --}}
+            <div class="col-12 col-sm-6 col-lg-7">
+                <section class="ujian-card h-100 p-3 p-md-4" aria-labelledby="judul-konfirmasi">
+                    <h2 id="judul-konfirmasi" class="d-flex align-items-center gap-2 mb-3">
+                        <span class="ujian-icon-box is-blue" aria-hidden="true">
+                            <i class="bi bi-check-circle"></i>
+                        </span>
+                        <span class="ujian-card-title">
+                            <span class="d-none d-lg-inline">5. Konfirmasi Kesiapan Peserta</span>
+                            <span class="d-lg-none">5. Konfirmasi Kesiapan</span>
+                        </span>
+                    </h2>
+
+                    <label for="konfirmasi_siap" class="ujian-konfirmasi-card w-100">
+                        <input
+                            class="form-check-input @error('konfirmasi_siap') is-invalid @enderror"
+                            type="checkbox"
+                            id="konfirmasi_siap"
+                            name="konfirmasi_siap"
+                            value="1"
+                            @checked(old('konfirmasi_siap'))
+                            @disabled(! $bisaMulai)
+                        >
+                        <span>
+                            Saya sudah membaca petunjuk, menyiapkan perangkat &amp; internet, dan siap mengerjakan
+                            ujian secara jujur serta mandiri.
+                        </span>
+                    </label>
+                    @error('konfirmasi_siap')
+                        <div class="text-danger small mt-2">{{ $message }}</div>
+                    @enderror
+                </section>
+            </div>
+
+            {{-- 6. Masukkan Token Ujian --}}
+            <div class="col-12 col-sm-6 col-lg-5">
+                <section class="ujian-card h-100 p-3 p-md-4" aria-labelledby="judul-token">
+                    <h2 id="judul-token" class="d-flex align-items-center gap-2 mb-3">
+                        <span class="ujian-icon-box is-amber" aria-hidden="true">
+                            <i class="bi bi-key"></i>
+                        </span>
+                        <span class="ujian-card-title">6. Masukkan Token Ujian</span>
+                    </h2>
+
+                    <label for="token" class="form-label ujian-token-label mb-1">Token dari Dashboard</label>
+                    <div class="d-flex flex-column flex-lg-row gap-2 align-items-stretch">
+                        <input
+                            type="text"
+                            id="token"
+                            name="token"
+                            value="{{ old('token') }}"
+                            class="form-control token-ujian flex-grow-1 @error('token') is-invalid @enderror"
+                            placeholder="LUMINA-4829"
+                            maxlength="32"
+                            autocomplete="off"
+                            spellcheck="false"
+                            @disabled(! $bisaMulai)
+                        >
+                        <button
+                            type="submit"
+                            id="btn-mulai-ujian"
+                            class="btn btn-primary ujian-btn-mulai flex-shrink-0"
+                            disabled
+                        >
+                            <i class="bi bi-play-fill me-1" aria-hidden="true"></i> Mulai Ujian
+                        </button>
+                    </div>
+                    @error('token')
+                        <div class="text-danger small mt-2">{{ $message }}</div>
+                    @enderror
+                </section>
+            </div>
         </div>
-
-        {{-- 6. Masukkan Token Ujian --}}
-        <div class="col-12 col-sm-6 col-lg-5">
-            <section class="ujian-card h-100 p-3 p-md-4" aria-labelledby="judul-token">
-                <h2 id="judul-token" class="d-flex align-items-center gap-2 mb-3">
-                    <span class="ujian-icon-box is-amber" aria-hidden="true">
-                        <i class="bi bi-key"></i>
-                    </span>
-                    <span class="ujian-card-title">6. Masukkan Token Ujian</span>
-                </h2>
-
-                {{-- Pemeriksaan token dan mulai ujian dikerjakan pada FR-24 sampai FR-26 --}}
-                <label for="token" class="form-label ujian-token-label mb-1">Token dari Dashboard</label>
-                <div class="d-flex flex-column flex-lg-row gap-2 align-items-stretch">
-                    <input
-                        type="text"
-                        id="token"
-                        name="token"
-                        class="form-control token-ujian flex-grow-1"
-                        placeholder="LUMINA-4829"
-                        maxlength="32"
-                        autocomplete="off"
-                        spellcheck="false"
-                    >
-                    <button
-                        type="button"
-                        id="btn-mulai-ujian"
-                        class="btn btn-primary ujian-btn-mulai flex-shrink-0"
-                        disabled
-                    >
-                        <i class="bi bi-play-fill me-1" aria-hidden="true"></i> Mulai Ujian
-                    </button>
-                </div>
-            </section>
-        </div>
-    </div>
+    </form>
 </div>
 @endsection
 
@@ -338,6 +376,24 @@
 
         mqMobile.addEventListener('change', syncAccordionMode);
         syncAccordionMode();
+
+        const form = document.getElementById('form-mulai-ujian');
+        const checkbox = document.getElementById('konfirmasi_siap');
+        const tokenInput = document.getElementById('token');
+        const submitBtn = document.getElementById('btn-mulai-ujian');
+
+        if (!form || !checkbox || !tokenInput || !submitBtn) return;
+
+        const bisaMulai = form.dataset.bisaMulai === '1';
+
+        const syncSubmit = () => {
+            submitBtn.disabled = !bisaMulai || !checkbox.checked || tokenInput.value.trim().length === 0;
+        };
+
+        checkbox.addEventListener('change', syncSubmit);
+        tokenInput.addEventListener('input', syncSubmit);
+        window.addEventListener('pageshow', syncSubmit);
+        syncSubmit();
     };
 
     if (document.readyState === 'loading') {
