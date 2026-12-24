@@ -7,6 +7,7 @@ use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\Ujian\PersiapanController;
 use App\Http\Middleware\CekPeran;
 use Illuminate\Support\Facades\Route;
 
@@ -40,6 +41,15 @@ Route::middleware('auth')->group(function () {
         ->middleware('throttle:6,1')
         ->name('verification.send');
 });
+
+Route::middleware(['auth', CekPeran::class . ':' . Peran::Peserta->value])
+    ->prefix('ujian')
+    ->name('ujian.')
+    ->group(function () {
+        Route::get('/{pendaftaran}/persiapan', [PersiapanController::class, 'show'])
+            ->whereNumber('pendaftaran')
+            ->name('persiapan');
+    });
 
 Route::middleware(['auth', CekPeran::class . ':' . Peran::Admin->value])
     ->prefix('admin')
