@@ -2,7 +2,6 @@
 
 namespace App\Http\Middleware;
 
-use BackedEnum;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -22,13 +21,9 @@ class CekPeran
             abort(401, 'Silakan masuk terlebih dahulu.');
         }
         
-        $peranPengguna = $user->peran instanceof BackedEnum
-            ? $user->peran->value
-            : (string) ($user->peran ?? '');
-
         $diizinkan = array_map('trim', $peranDiizinkan);
 
-        if ($peranPengguna === '' || ! in_array($peranPengguna, $diizinkan, true)) {
+        if (! $user->peran()->whereIn('peran', $diizinkan)->exists()) {
             abort(403, 'Anda tidak memiliki akses ke halaman ini.');
         }
 
