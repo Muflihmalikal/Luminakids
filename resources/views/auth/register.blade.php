@@ -1,29 +1,23 @@
 @extends('layouts.app')
 
 @section('title', 'Daftar Peserta — Lumina Kids')
+@section('tanpa-navbar', true)
+@section('tanpa-footer', true)
 
 @section('content')
 <div class="py-3 py-md-4">
     <div class="row justify-content-center">
         <div class="col-12 col-md-10 col-lg-7">
             <div class="mb-3">
-                <a href="{{ url('/') }}" class="text-decoration-none text-secondary small">
-                    ← Kembali ke Beranda
+                <a href="{{ url('/') }}" class="lk-back-link">
+                    <i class="bi bi-arrow-left" aria-hidden="true"></i>
+                    <span>Kembali ke Beranda</span>
                 </a>
             </div>
 
-            <div class="card border-0 shadow-sm">
+            <div class="card border-0 shadow-sm rounded-4">
                 <div class="card-body p-4 p-md-5">
-                    <div class="d-flex gap-2 mb-4">
-                        <a href="{{ route('register') }}"
-                            class="btn btn-primary flex-fill d-flex align-items-center justify-content-center">
-                            Daftar Peserta
-                        </a>
-                        <a href="{{ url('/login') }}"
-                            class="btn btn-masuk flex-fill d-flex align-items-center justify-content-center">
-                            Masuk Akun
-                        </a>
-                    </div>
+                    <x-auth-toggle />
 
                     <h1 class="h4 fw-bold mb-1">Buat Akun Peserta</h1>
                     <p class="mb-4 text-secondary">
@@ -66,7 +60,7 @@
                                     <option value="">Pilih Kelas</option>
                                     @for ($i = 1; $i <= 6; $i++)
                                         <option value="{{ $i }}" @selected(old('kelas')==$i)>Kelas {{ $i }} SD</option>
-                                    @endfor
+                                        @endfor
                                 </select>
                             </div>
                         </div>
