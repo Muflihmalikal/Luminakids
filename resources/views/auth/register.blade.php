@@ -9,8 +9,9 @@
     <div class="row justify-content-center">
         <div class="col-12 col-md-10 col-lg-7">
             <div class="mb-3">
-                <a href="{{ url('/') }}" class="text-decoration-none text-secondary small">
-                    ← Kembali ke Beranda
+                <a href="{{ url('/') }}" class="lk-back-link">
+                    <i class="bi bi-arrow-left" aria-hidden="true"></i>
+                    <span>Kembali ke Beranda</span>
                 </a>
             </div>
 
@@ -24,14 +25,14 @@
                     </p>
 
                     @if ($errors->any())
-                        <div class="alert alert-danger rounded-3" role="alert">
-                            <strong>Periksa kembali isianmu:</strong>
-                            <ul class="mb-0 mt-1 ps-3">
-                                @foreach ($errors->all() as $error)
-                                    <li>{{ $error }}</li>
-                                @endforeach
-                            </ul>
-                        </div>
+                    <div class="alert alert-danger rounded-3" role="alert">
+                        <strong>Periksa kembali isianmu:</strong>
+                        <ul class="mb-0 mt-1 ps-3">
+                            @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
                     @endif
 
                     <form action="{{ route('register.store') }}" method="POST" novalidate>
@@ -58,8 +59,8 @@
                                     class="form-select @error('kelas') is-invalid @enderror" required>
                                     <option value="">Pilih Kelas</option>
                                     @for ($i = 1; $i <= 6; $i++)
-                                        <option value="{{ $i }}" @selected(old('kelas') == $i)>Kelas {{ $i }} SD</option>
-                                    @endfor
+                                        <option value="{{ $i }}" @selected(old('kelas')==$i)>Kelas {{ $i }} SD</option>
+                                        @endfor
                                 </select>
                             </div>
                         </div>

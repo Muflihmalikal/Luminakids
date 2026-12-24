@@ -8,8 +8,9 @@
 <div class="row justify-content-center py-3 py-md-4">
     <div class="col-12 col-sm-10 col-md-7 col-lg-5">
         <div class="mb-3">
-            <a href="{{ url('/') }}" class="text-decoration-none text-secondary small">
-                ← Kembali ke Beranda
+            <a href="{{ url('/') }}" class="lk-back-link">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i>
+                <span>Kembali ke Beranda</span>
             </a>
         </div>
 
@@ -38,10 +39,9 @@
                             autofocus
                             autocomplete="username"
                             placeholder="nama@email.com"
-                            class="form-control @error('email') is-invalid @enderror"
-                        >
+                            class="form-control @error('email') is-invalid @enderror">
                         @error('email')
-                            <div class="invalid-feedback">{{ $message }}</div>
+                        <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
 
@@ -54,10 +54,9 @@
                             required
                             autocomplete="current-password"
                             placeholder="Masukkan kata sandi"
-                            class="form-control @error('password') is-invalid @enderror"
-                        >
+                            class="form-control @error('password') is-invalid @enderror">
                         @error('password')
-                            <div class="invalid-feedback">{{ $message }}</div>
+                        <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
 
@@ -68,17 +67,16 @@
                                 type="checkbox"
                                 name="remember"
                                 id="remember"
-                                {{ old('remember') ? 'checked' : '' }}
-                            >
+                                {{ old('remember') ? 'checked' : '' }}>
                             <label class="form-check-label small" for="remember">
                                 Ingat saya
                             </label>
                         </div>
 
                         @if (Route::has('password.request'))
-                            <a href="{{ route('password.request') }}" class="small text-decoration-none">
-                                Lupa kata sandi?
-                            </a>
+                        <a href="{{ route('password.request') }}" class="small text-decoration-none">
+                            Lupa kata sandi?
+                        </a>
                         @endif
                     </div>
 

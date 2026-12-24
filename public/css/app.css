@@ -162,43 +162,65 @@ h5, .h5 { font-size: 1.125rem; }
 }
 
 .auth-pill-toggle {
-    position: relative;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    background-color: #e5e7eb;
-    border-radius: 999px;
-    padding: 4px;
-    user-select: none;
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background-color: #E9EFFD;
+  border: 1px solid #DCE3F2;
+  border-radius: 12px;
+  padding: 4px;
+  user-select: none;
 }
 
 .auth-pill-indicator {
-    position: absolute;
-    top: 4px;
-    bottom: 4px;
-    left: 4px;
-    width: calc(50% - 4px);
-    background-color: #0b6b8a;
-    border-radius: 999px;
-    transition: transform 0.22s ease;
-    z-index: 0;
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  background-color: #1E5EE0;
+  border-radius: 8px;
+  transition: transform .18s ease-out;
+  z-index: 0;
 }
 
 .auth-pill-indicator.is-register {
-    transform: translateX(100%);
+  transform: translateX(100%);
 }
 
 .auth-pill-item {
-    position: relative;
-    z-index: 1;
-    text-align: center;
-    text-decoration: none;
-    font-weight: 600;
-    padding: 0.5rem 1rem;
-    border-radius: 999px;
-    color: #0b6b8a;
-    transition: color 0.2s ease;
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  text-decoration: none;
+  font-weight: 700;
+  padding: .5rem 1rem;
+  border-radius: 8px;
+  color: #172A86;
+  transition: color .15s ease-out;
 }
 
 .auth-pill-item.is-active {
-    color: #ffffff;
+  color: #fff;
+}
+
+.lk-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .375rem;
+  font-family: var(--bs-body-font-family);
+  font-size: .875rem;
+  font-weight: 700;
+  letter-spacing: .01em;
+  color: var(--lk-navy);
+  text-decoration: none;
+  padding: .35rem .65rem;
+  border-radius: .5rem;
+  transition: background-color .15s ease, color .15s ease;
+}
+
+.lk-back-link:hover,
+.lk-back-link:focus-visible {
+  color: var(--bs-primary);
+  background-color: var(--bs-primary-bg-subtle);
 }
