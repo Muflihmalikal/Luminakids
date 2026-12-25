@@ -57,7 +57,7 @@ class RegisterController extends Controller
 
         Auth::login($user);
 
-        return redirect()->route('register')
-            ->with('status', 'Akun peserta berhasil dibuat.');
+        return redirect()->route('pendaftaran.paket')
+            ->with('status', 'Akun peserta berhasil dibuat. Silakan pilih kategori lomba dan paket.');
     }
 }

@@ -11,7 +11,7 @@
 
         <div class="collapse navbar-collapse" id="menuUtama">
             <ul class="navbar-nav mx-auto gap-lg-4 menu-tengah">
-                <li class="nav-item"><a class="nav-link" href="{{ url('/#bidang-lomba') }}">Bidang Lomba</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url('/#bidang-lomba') }}">Kategori Lomba</a></li>
                 <li class="nav-item"><a class="nav-link" href="{{ url('/#alur-pendaftaran') }}">Alur Pendaftaran</a></li>
                 <li class="nav-item"><a class="nav-link" href="{{ url('/#jadwal') }}">Jadwal</a></li>
             </ul>
