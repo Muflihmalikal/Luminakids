@@ -7,7 +7,10 @@ use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\Ujian\PersiapanController;
+use App\Http\Controllers\Ujian\UjianController;
 use App\Http\Middleware\CekPeran;
+use App\Http\Middleware\CekSesiUjian;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -40,6 +43,31 @@ Route::middleware('auth')->group(function () {
         ->middleware('throttle:6,1')
         ->name('verification.send');
 });
+
+Route::middleware(['auth', CekPeran::class . ':' . Peran::Peserta->value])
+    ->prefix('ujian')
+    ->name('ujian.')
+    ->group(function () {
+        Route::get('/{pendaftaran}/persiapan', [PersiapanController::class, 'show'])
+            ->whereNumber('pendaftaran')
+            ->name('persiapan');
+
+        Route::post('/{pendaftaran}/mulai', [PersiapanController::class, 'mulai'])
+            ->whereNumber('pendaftaran')
+            ->middleware('throttle:10,1')
+            ->name('mulai');
+
+        Route::get('/{pendaftaran}/kerjakan/{sesi}', [UjianController::class, 'show'])
+            ->whereNumber('pendaftaran')
+            ->whereNumber('sesi')
+            ->middleware(CekSesiUjian::class)
+            ->name('kerjakan');
+        Route::get('/{pendaftaran}/kerjakan/{sesi}/waktu', [UjianController::class, 'waktu'])
+            ->whereNumber('pendaftaran')
+            ->whereNumber('sesi')
+            ->middleware([CekSesiUjian::class, 'throttle:60,1'])
+            ->name('waktu');
+    });
 
 Route::middleware(['auth', CekPeran::class . ':' . Peran::Admin->value])
     ->prefix('admin')
