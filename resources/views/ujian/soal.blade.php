@@ -29,10 +29,18 @@
         </div>
 
         @if ($infoWaktu['batas_selesai_label'])
+            @php
+                $teksAlasanBatas = match ($infoWaktu['berakhir_karena'] ?? 'durasi') {
+                    'jadwal' => 'mengikuti penutupan jadwal ujian',
+                    'durasi_dan_jadwal' => 'durasi habis bersamaan dengan penutupan jadwal',
+                    default => 'mengikuti durasi pengerjaan',
+                };
+            @endphp
             <p class="small text-secondary mb-1">
                 Batas selesai:
                 <strong id="label-batas-selesai">{{ $infoWaktu['batas_selesai_label'] }}</strong>
-                ({{ config('app.timezone') }})
+                ({{ config('app.timezone') }}) &mdash;
+                <span id="label-berakhir-karena">{{ $teksAlasanBatas }}</span>.
             </p>
         @endif
 
@@ -118,6 +126,15 @@
 
             if (elBatas && data.batas_selesai_label) {
                 elBatas.textContent = data.batas_selesai_label;
+                const elAlasan = document.getElementById('label-berakhir-karena');
+            if (elAlasan && data.berakhir_karena) {
+                const petaAlasan = {
+                    jadwal: 'mengikuti penutupan jadwal ujian',
+                    durasi_dan_jadwal: 'durasi habis bersamaan dengan penutupan jadwal',
+                    durasi: 'mengikuti durasi pengerjaan',
+                };
+                elAlasan.textContent = petaAlasan[data.berakhir_karena] || petaAlasan.durasi;
+            }
             }
 
             if (elStatus) {

@@ -14,10 +14,43 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 use Carbon\Carbon;
+use Illuminate\Database\UniqueConstraintViolationException;
 
 class AksesTokenSesiUjianTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_kategori_sama_untuk_peserta_sama_ditolak_unique_database(): void
+    {
+        $a = $this->buatDataPesertaUjian('once@contoh.test', '081111111111', 'TOKEN-ONCE-1', 'Matematika');
+
+        $invoice2 = Invoice::create([
+            'order_id' => 'ORD-' . strtoupper(Str::random(8)),
+            'peserta_id' => $a['peserta']->id,
+            'subtotal' => $a['kategori']->biaya,
+            'total' => $a['kategori']->biaya,
+            'status' => StatusPembayaran::Lunas->value,
+            'waktu_bayar' => now(),
+        ]);
+
+        $this->expectException(UniqueConstraintViolationException::class);
+
+        Pendaftaran::create([
+            'peserta_id' => $a['peserta']->id,
+            'kategori_id' => $a['kategori']->id,
+            'invoice_id' => $invoice2->id,
+            'token' => 'TOKEN-ONCE-2',
+        ]);
+    }
+
+    public function test_token_sama_ditolak_unique_database(): void
+    {
+        $this->buatDataPesertaUjian('tok1@contoh.test', '081111111111', 'TOKEN-SAMA', 'Matematika');
+
+        $this->expectException(UniqueConstraintViolationException::class);
+
+        $this->buatDataPesertaUjian('tok2@contoh.test', '082222222222', 'TOKEN-SAMA', 'IPA');
+    }
 
     public function test_waktu_ujian_dihitung_di_server_meski_klien_mengirim_waktu_palsu(): void
     {

@@ -3,6 +3,7 @@
 namespace App\Services\Ujian;
 
 use App\Models\Pendaftaran;
+use Illuminate\Support\Facades\Log;
 
 class TokenService
 {
@@ -16,6 +17,13 @@ class TokenService
      */
     public function validasiUntukPendaftaran(Pendaftaran $pendaftaran, int $pesertaId, string $inputToken): array
     {
+        if ((int) $pendaftaran->peserta_id !== $pesertaId) {
+            return [
+                'valid' => false,
+                'pesan' => 'Token ujian tidak valid untuk akun dan kategori ini.',
+            ];
+        }
+
         $input = $this->normalisasi($inputToken);
         $tokenResmi = $this->normalisasi((string) $pendaftaran->token);
 
@@ -27,6 +35,18 @@ class TokenService
         }
 
         if (hash_equals($tokenResmi, $input)) {
+            if ($this->dipakaiPendaftaranLain($pendaftaran, $input)) {
+                Log::warning('Duplikasi token pendaftaran terdeteksi.', [
+                    'pendaftaran_id' => $pendaftaran->id,
+                    'peserta_id' => $pesertaId,
+                ]);
+
+                return [
+                    'valid' => false,
+                    'pesan' => 'Token ujian terdeteksi tidak unik. Hubungi panitia untuk verifikasi.',
+                ];
+            }
+
             return ['valid' => true, 'pesan' => null];
         }
 
@@ -52,5 +72,13 @@ class TokenService
             'valid' => false,
             'pesan' => 'Token ujian tidak valid untuk akun dan kategori ini.',
         ];
+    }
+
+    private function dipakaiPendaftaranLain(Pendaftaran $pendaftaran, string $tokenNormalisasi): bool
+    {
+        return Pendaftaran::query()
+            ->where('id', '!=', $pendaftaran->id)
+            ->whereRaw('UPPER(TRIM(token)) = ?', [$tokenNormalisasi])
+            ->exists();
     }
 }

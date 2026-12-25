@@ -45,6 +45,14 @@ class SesiUjianService
             ];
         }
 
+        if ((int) $kategori->durasi <= 0) {
+            return [
+                'tersedia' => false,
+                'status' => 'durasi_tidak_valid',
+                'pesan' => 'Durasi ujian untuk kategori ini belum diatur dengan benar.',
+            ];
+        }
+
         $mulai = $this->parseWaktu($kategori->mulai);
         $selesai = $this->parseWaktu($kategori->selesai);
 
@@ -81,13 +89,12 @@ class SesiUjianService
         // Fallback jika ada baris lama dengan batas_selesai NULL
         if ($batasSesi === null) {
             $mulaiSesi = $this->parseWaktu($sesi->mulai);
-            if ($mulaiSesi !== null && $kategori !== null) {
-                $batasSesi = $mulaiSesi->copy()->addMinutes(max(1, (int) $kategori->durasi));
+            if ($mulaiSesi !== null && $kategori !== null && (int) $kategori->durasi > 0) {
+                $batasSesi = $mulaiSesi->copy()->addMinutes((int) $kategori->durasi);
             }
         }
 
         $selesaiKategori = $this->parseWaktu($kategori?->selesai);
-
         $kandidat = array_values(array_filter([$batasSesi, $selesaiKategori]));
 
         if ($kandidat === []) {
@@ -106,14 +113,29 @@ class SesiUjianService
      *     mulai: string|null,
      *     batas_selesai: string|null,
      *     batas_selesai_label: string|null,
-     *     sisa_detik: int
+     *     sisa_detik: int,
+     *     berakhir_karena: string
      * }
      */
     public function infoWaktu(SesiUjian $sesi, ?CarbonInterface $waktu = null): array
     {
         $sekarang = $waktu ?? now();
+        $sesi->loadMissing('pendaftaran.kategori');
+        $kategori = $sesi->pendaftaran?->kategori;
+
         $mulai = $this->parseWaktu($sesi->mulai);
         $batasEfektif = $this->hitungBatasEfektif($sesi);
+        $selesaiKategori = $this->parseWaktu($kategori?->selesai);
+        $batasDariDurasi = ($mulai !== null && $kategori !== null && (int) $kategori->durasi > 0)
+            ? $mulai->copy()->addMinutes((int) $kategori->durasi)
+            : null;
+
+        $berakhirKarena = match (true) {
+            $batasEfektif === null || $batasDariDurasi === null => 'durasi',
+            $batasEfektif->getTimestamp() < $batasDariDurasi->getTimestamp() => 'jadwal',
+            $selesaiKategori !== null && $selesaiKategori->getTimestamp() === $batasEfektif->getTimestamp() => 'durasi_dan_jadwal',
+            default => 'durasi',
+        };
 
         $sisaDetik = $batasEfektif
             ? max(0, $batasEfektif->getTimestamp() - $sekarang->getTimestamp())
@@ -126,6 +148,7 @@ class SesiUjianService
             'batas_selesai' => $batasEfektif?->toIso8601String(),
             'batas_selesai_label' => $batasEfektif?->format('d M Y H:i'),
             'sisa_detik' => $sisaDetik,
+            'berakhir_karena' => $berakhirKarena,
         ];
     }
 
@@ -154,6 +177,25 @@ class SesiUjianService
         }
     }
 
+    public function tutupSemuaKedaluwarsa(?CarbonInterface $waktu = null): int
+    {
+        $sekarang = $waktu ?? now();
+        $ditutup = 0;
+
+        SesiUjian::with('pendaftaran.kategori')
+            ->where('status', SesiUjian::STATUS_SEDANG_MENGERJAKAN)
+            ->orderBy('id')
+            ->chunkById(100, function ($daftarSesi) use ($sekarang, &$ditutup): void {
+                foreach ($daftarSesi as $sesi) {
+                    if ($this->apakahKedaluwarsa($sesi, $sekarang) && $this->tutupOtomatis($sesi, $sekarang)) {
+                        $ditutup++;
+                    }
+                }
+            });
+
+        return $ditutup;
+    }
+
     public function apakahKedaluwarsa(SesiUjian $sesi, ?CarbonInterface $waktu = null): bool
     {
         $sekarang = $waktu ?? now();
@@ -162,7 +204,7 @@ class SesiUjianService
         return $batasEfektif !== null && $sekarang->greaterThanOrEqualTo($batasEfektif);
     }
 
-    public function tutupOtomatis(SesiUjian $sesi, ?CarbonInterface $waktu = null): void
+    public function tutupOtomatis(SesiUjian $sesi, ?CarbonInterface $waktu = null): bool
     {
         $sekarang = $waktu ?? now();
         $mulai = $this->parseWaktu($sesi->mulai);
@@ -176,12 +218,21 @@ class SesiUjianService
             $waktuSelesai = $sekarang;
         }
 
-        $sesi->update([
-            'status' => SesiUjian::STATUS_SELESAI,
-            'selesai' => $waktuSelesai,
-            'sesi_aktif_peserta_id' => null,
-            'token_sesi_hash' => null,
-        ]);
+        $berubah = SesiUjian::query()
+            ->whereKey($sesi->id)
+            ->where('status', SesiUjian::STATUS_SEDANG_MENGERJAKAN)
+            ->update([
+                'status' => SesiUjian::STATUS_SELESAI,
+                'selesai' => $waktuSelesai,
+                'sesi_aktif_peserta_id' => null,
+                'token_sesi_hash' => null,
+            ]);
+
+        if ($berubah > 0) {
+            $sesi->refresh();
+        }
+
+        return $berubah > 0;
     }
 
     /**
@@ -193,6 +244,11 @@ class SesiUjianService
 
         $jadwal = $this->cekJadwal($kategori);
         $sesiIni = SesiUjian::where('pendaftaran_id', $pendaftaran->id)->first();
+        $sesiKategoriLainPendaftaran = $this->cariSesiKategoriLainPendaftaran(
+            (int) $peserta->id,
+            (int) $kategori->id,
+            (int) $pendaftaran->id
+        );
         $sesiAktifLain = SesiUjian::with('pendaftaran.kategori')
             ->where('status', SesiUjian::STATUS_SEDANG_MENGERJAKAN)
             ->where('pendaftaran_id', '!=', $pendaftaran->id)
@@ -216,7 +272,12 @@ class SesiUjianService
             $bisaMulai = false;
             $peringatan = $sesiIni->status === SesiUjian::STATUS_MENUNGGU_PENILAIAN
                 ? 'Jawaban ujian untuk kategori ini sudah dikumpulkan dan sedang menunggu penilaian.'
-                : 'Ujian untuk kategori ini sudah selesai dan tidak dapat dimulai ulang.';
+                : 'Ujian untuk kategori ini sudah selesai. Setiap kategori hanya dapat dikerjakan satu kali.';
+        } elseif ($sesiKategoriLainPendaftaran !== null) {
+            $bisaMulai = false;
+            $peringatan = $sesiKategoriLainPendaftaran->sedangBerjalan()
+                ? 'Kamu sudah memiliki sesi ujian aktif untuk kategori ini pada pendaftaran lain. Setiap kategori hanya dapat dikerjakan satu kali.'
+                : 'Kategori ujian ini sudah pernah dikerjakan pada akun ini. Setiap kategori hanya dapat dikerjakan satu kali.';
         } elseif ($sesiAktifLain !== null) {
             $bisaMulai = false;
             $namaKategoriLain = $sesiAktifLain->pendaftaran?->kategori?->nama ?? 'kategori lain';
@@ -248,7 +309,7 @@ class SesiUjianService
                 $pendaftaran->refresh();
                 $pendaftaran->loadMissing('invoice');
 
-                if (! $this->invoiceLunas($pendaftaran)) {
+                if ((int) $pendaftaran->peserta_id !== (int) $peserta->id || ! $this->invoiceLunas($pendaftaran)) {
                     abort(403);
                 }
 
@@ -278,6 +339,13 @@ class SesiUjianService
 
                 if ($sesiAktif !== null) {
                     if ((int) $sesiAktif->pendaftaran_id !== (int) $pendaftaran->id) {
+                        if ((int) $sesiAktif->pendaftaran?->kategori_id === (int) $kategoriAktif->id) {
+                            return [
+                                'status' => 'gagal',
+                                'pesan' => 'Kamu sudah memiliki sesi ujian aktif untuk kategori ini pada pendaftaran lain. Setiap kategori hanya dapat dikerjakan satu kali.',
+                            ];
+                        }
+
                         $namaKategoriLain = $sesiAktif->pendaftaran?->kategori?->nama ?? 'kategori lain';
 
                         return [
@@ -299,15 +367,29 @@ class SesiUjianService
                 if (SesiUjian::where('pendaftaran_id', $pendaftaran->id)->exists()) {
                     return [
                         'status' => 'gagal',
-                        'pesan' => 'Ujian untuk kategori ini sudah selesai dan tidak dapat dimulai ulang.',
+                        'pesan' => 'Ujian untuk kategori ini sudah selesai. Setiap kategori hanya dapat dikerjakan satu kali.',
                     ];
                 }
 
-                $batasDariDurasi = $sekarang->copy()->addMinutes(max(1, (int) $kategoriAktif->durasi));
+                if ($this->cariSesiKategoriLainPendaftaran((int) $peserta->id, (int) $kategoriAktif->id, (int) $pendaftaran->id) !== null) {
+                    return [
+                        'status' => 'gagal',
+                        'pesan' => 'Kategori ujian ini sudah pernah dikerjakan pada akun ini. Setiap kategori hanya dapat dikerjakan satu kali.',
+                    ];
+                }
+
+                $batasDariDurasi = $sekarang->copy()->addMinutes((int) $kategoriAktif->durasi);
                 $selesaiJadwal = $this->parseWaktu($kategoriAktif->selesai);
                 $batasSelesai = ($selesaiJadwal && $selesaiJadwal->lt($batasDariDurasi))
                     ? $selesaiJadwal
                     : $batasDariDurasi;
+
+                if ($batasSelesai->lessThanOrEqualTo($sekarang)) {
+                    return [
+                        'status' => 'gagal',
+                        'pesan' => 'Jadwal ujian sudah berakhir.',
+                    ];
+                }
 
                 $tokenSesi = Str::random(64);
 
@@ -338,6 +420,16 @@ class SesiUjianService
                 'pesan' => 'Sesi ujian aktif sudah dibuka pada tab atau perangkat lain. Hanya satu sesi aktif yang diperbolehkan.',
             ];
         }
+    }
+
+    private function cariSesiKategoriLainPendaftaran(int $pesertaId, int $kategoriId, int $pendaftaranId): ?SesiUjian
+    {
+        return SesiUjian::query()
+            ->where('pendaftaran_id', '!=', $pendaftaranId)
+            ->whereHas('pendaftaran', fn ($q) => $q
+                ->where('peserta_id', $pesertaId)
+                ->where('kategori_id', $kategoriId))
+            ->first();
     }
 
     private function parseWaktu(mixed $nilai): ?CarbonInterface

@@ -14,14 +14,7 @@
 
 @section('content')
 <div class="ujian-persiapan d-flex flex-column gap-3">
-     @if (session('error'))
-        <div class="alert alert-danger d-flex align-items-start gap-2 mb-0" role="alert">
-            <i class="bi bi-exclamation-octagon-fill mt-1 flex-shrink-0" aria-hidden="true"></i>
-            <div>{{ session('error') }}</div>
-        </div>
-    @endif
-
-    @if (! empty($peringatan))
+         @if (! empty($peringatan))
         <div class="alert {{ ($bisaLanjutkan ?? false) ? 'alert-info' : 'alert-warning' }} d-flex align-items-center justify-content-between flex-wrap gap-2 mb-0" role="alert">
             <div class="d-flex align-items-start gap-2">
                 <i class="bi {{ ($bisaLanjutkan ?? false) ? 'bi-info-circle-fill' : 'bi-clock-history' }} mt-1 flex-shrink-0" aria-hidden="true"></i>
