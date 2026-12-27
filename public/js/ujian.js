@@ -37,12 +37,17 @@
 
         Object.entries(hitung).forEach(([k, v]) => { document.getElementById(`jml-${k}`).textContent = v; });
 
+        const posisi = document.getElementById('posisi');
+        if (posisi) posisi.textContent = `Soal ${aktif + 1} / ${soal.length}`;
+
         const raguAktif = soal[aktif]?.dataset.ragu === '1';
         tombolRagu.classList.toggle('btn-accent', raguAktif);
         tombolRagu.classList.toggle('btn-masuk', !raguAktif);
         tombolRagu.setAttribute('aria-pressed', raguAktif);
         document.getElementById('sebelumnya').disabled = aktif === 0;
         document.getElementById('selanjutnya').disabled = aktif >= soal.length - 1;
+        // Aktif hanya di soal terakhir
+        document.getElementById('selesai').disabled = aktif !== soal.length - 1;
     }
 
     async function kirim(el) {

@@ -3,15 +3,34 @@
 @section('title', 'Pengerjaan Ujian')
 
 @section('aksi')
-    <div class="d-flex align-items-center gap-2">
-        <span id="status-simpan" class="badge bg-primary-subtle text-primary-emphasis" role="status">Tersimpan</span>
-        <a href="{{ route('ujian.persiapan', $pendaftaran) }}" class="btn btn-masuk ujian-btn-kembali">
-            <i class="bi bi-arrow-left me-1" aria-hidden="true"></i> Kembali
-        </a>
+    <div class="d-flex flex-grow-1 flex-wrap align-items-center justify-content-between gap-2 ms-3">
+        <div class="lh-sm">
+            <div class="fw-bold text-navy">{{ $kategori->nama }}@if ($pendaftaran->peserta) &mdash; Kelas {{ $pendaftaran->peserta->kelas }} SD @endif</div>
+            <small class="text-secondary">{{ auth()->user()?->name ?? 'Peserta Contoh' }}</small>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <span id="status-simpan" class="badge bg-success-subtle text-success border border-success-subtle" role="status">Tersimpan</span>
+            <span class="badge text-bg-accent font-monospace fs-6"><i class="bi bi-stopwatch" aria-hidden="true"></i> <span id="countdown-ujian">--:--</span></span>
+        </div>
     </div>
 @endsection
 
 @section('content')
+<style>
+    #ujian .card-nav { border-radius: 1rem; }
+    #ujian .nomor { width: 44px; padding: 0; }
+    #ujian #ragu { background: var(--lk-accent-soft); border-color: var(--lk-accent); color: #584400; }
+    #ujian #ragu.btn-accent { background: var(--lk-accent); color: var(--lk-on-accent); }
+    #ujian .soal-teks { font-size: 1.1rem; }
+    #ujian .opsi-jawaban { font-size: 1rem; min-height: 48px; border-width: 1px; }
+    #ujian .aksi-soal { display: grid; gap: .5rem; grid-template-columns: 1fr 1fr; grid-template-areas: "kiri kanan" "ragu ragu"; }
+    #sebelumnya { grid-area: kiri; } #ragu { grid-area: ragu; } #selanjutnya { grid-area: kanan; }
+    @media (min-width: 768px) {
+        #ujian .aksi-soal { display: flex; justify-content: space-between; }
+        #ujian summary { pointer-events: none; list-style: none; }
+        #ujian summary .bi-chevron-down { display: none; }
+    }
+</style>
 <div class="d-flex flex-column gap-3"
      id="panel-sesi-ujian"
      data-sisa-detik="{{ $infoWaktu['sisa_detik'] }}"
@@ -20,30 +39,6 @@
     <div id="banner-koneksi" class="alert alert-warning d-none align-items-center gap-2 mb-0" role="status">
         <i class="bi bi-wifi-off flex-shrink-0" aria-hidden="true"></i>
         <span id="pesan-koneksi">Koneksi terputus. Sesi tetap aman di server dan waktu akan disinkronkan otomatis saat internet kembali.</span>
-    </div>
-
-    <div class="ujian-card p-3 text-center">
-        <span class="small text-secondary">{{ $kategori->nama }} &bull; Sisa Waktu</span>
-        <div id="countdown-ujian" class="fs-2 fw-bold font-monospace text-navy">--:--:--</div>
-        @if ($infoWaktu['batas_selesai_label'])
-            @php
-                $teksAlasanBatas = match ($infoWaktu['berakhir_karena'] ?? 'durasi') {
-                    'jadwal' => 'mengikuti penutupan jadwal ujian',
-                    'durasi_dan_jadwal' => 'durasi habis bersamaan dengan penutupan jadwal',
-                    default => 'mengikuti durasi pengerjaan',
-                };
-            @endphp
-            <p class="small text-secondary mb-1">
-                Batas selesai:
-                <strong id="label-batas-selesai">{{ $infoWaktu['batas_selesai_label'] }}</strong>
-                ({{ config('app.timezone') }}) &mdash;
-                <span id="label-berakhir-karena">{{ $teksAlasanBatas }}</span>.
-            </p>
-        @endif
-
-        <p class="small text-secondary mb-0" id="status-sinkron-waktu">
-            Terakhir sinkron dengan server: baru saja.
-        </p>
     </div>
 
     <div id="ujian" class="row g-4" data-csrf="{{ csrf_token() }}">
@@ -58,9 +53,17 @@
                          data-url="{{ route('ujian.jawaban', ['pendaftaran' => $pendaftaran, 'sesi' => $sesi, 'soal' => $soal]) }}"
                          @if (! $loop->first) hidden @endif>
                     <div class="card-body p-4">
-                        <span class="badge bg-primary-subtle text-primary-emphasis mb-3">
-                            Soal {{ $loop->iteration }} &bull; {{ ['pg' => 'Pilihan Ganda', 'pg_kompleks' => 'Pilihan Ganda Kompleks', 'esai' => 'Esai'][$tipe] }}
-                        </span>
+                        @php
+                            [$namaTipe, $warna, $petunjuk] = [
+                                'pg' => ['Pilihan Ganda', 'primary', 'Pilih 1 jawaban benar'],
+                                'pg_kompleks' => ['Pilihan Ganda Kompleks', 'warning', 'Pilih semua yang benar'],
+                                'esai' => ['Esai Singkat', 'success', 'Tulis langkah atau jawabanmu'],
+                            ][$tipe];
+                        @endphp
+                        <div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
+                            <span class="badge bg-{{ $warna }}-subtle text-{{ $warna }}-emphasis">Soal {{ $loop->iteration }} &bull; {{ $namaTipe }}</span>
+                            <small class="text-secondary">{{ $petunjuk }}</small>
+                        </div>
                         <p class="soal-teks">{{ $soal->isi }}</p>
 
                         @if ($tipe === 'esai')
@@ -80,33 +83,57 @@
                 <div class="alert alert-info">Soal untuk kategori ini belum tersedia.</div>
             @endforelse
 
-            <div class="d-flex flex-wrap justify-content-between gap-2">
+            <div class="card card-nav"><div class="card-body p-3 aksi-soal">
                 <button type="button" class="btn btn-masuk" id="sebelumnya">&larr; Sebelumnya</button>
                 <button type="button" class="btn btn-masuk" id="ragu" aria-pressed="false"><i class="bi bi-flag"></i> Ragu-ragu</button>
                 <button type="button" class="btn btn-primary" id="selanjutnya">Selanjutnya &rarr;</button>
-            </div>
+            </div></div>
         </div>
 
         <aside class="col-lg-4">
-            <div class="card">
-                <div class="card-body">
-                    <h2 class="h6">Navigasi Nomor Soal</h2>
-                    <div class="d-flex flex-wrap gap-2 mb-3">
-                        @foreach ($daftarSoal as $soal)
-                            <button type="button" class="btn nomor">{{ $loop->iteration }}</button>
-                        @endforeach
-                    </div>
-                    <ul class="list-unstyled small mb-3">
-                        <li><span class="badge text-bg-success" id="jml-dijawab">0</span> Sudah dijawab</li>
-                        <li><span class="badge text-bg-accent" id="jml-ragu">0</span> Ragu-ragu</li>
-                        <li><span class="badge text-bg-light border" id="jml-belum">0</span> Belum dijawab</li>
-                        <li><span class="badge text-bg-primary">&nbsp;</span> Sedang dibuka</li>
-                    </ul>
+            <div class="card card-nav">
+                <div class="card-body p-3 d-flex flex-column flex-md-row flex-lg-column gap-3 align-items-md-center align-items-lg-stretch">
+                    <details class="flex-grow-1" open>
+                        <summary class="d-flex justify-content-between align-items-center fw-bold text-navy mb-2">
+                            <span>Navigasi Nomor Soal <i class="bi bi-chevron-down" aria-hidden="true"></i></span>
+                            <span class="badge bg-primary-subtle text-primary-emphasis" id="posisi"></span>
+                        </summary>
+                        <div class="d-flex flex-wrap gap-2 mb-2">
+                            @foreach ($daftarSoal as $soal)
+                                <button type="button" class="btn nomor">{{ $loop->iteration }}</button>
+                            @endforeach
+                        </div>
+                        <div class="d-flex flex-wrap gap-2 small text-secondary">
+                            <span><span class="badge text-bg-success" id="jml-dijawab">0</span> Dijawab</span>
+                            <span><span class="badge text-bg-accent" id="jml-ragu">0</span> Ragu-ragu</span>
+                            <span><span class="badge text-bg-light border" id="jml-belum">0</span> Belum</span>
+                        </div>
+                    </details>
                     {{-- Pengumpulan jawaban dikerjakan pada FR-30 --}}
-                    <button type="button" class="btn btn-primary w-100" disabled>Selesaikan Ujian</button>
+                    <button type="button" class="btn btn-primary" id="selesai" disabled><i class="bi bi-check-circle"></i> Selesaikan Ujian</button>
                 </div>
             </div>
         </aside>
+    </div>
+
+    <div class="text-center">
+        @if ($infoWaktu['batas_selesai_label'])
+            @php
+                $teksAlasanBatas = match ($infoWaktu['berakhir_karena'] ?? 'durasi') {
+                    'jadwal' => 'mengikuti penutupan jadwal ujian',
+                    'durasi_dan_jadwal' => 'durasi habis bersamaan dengan penutupan jadwal',
+                    default => 'mengikuti durasi pengerjaan',
+                };
+            @endphp
+            <p class="small text-secondary mb-1">
+                Batas selesai:
+                <strong id="label-batas-selesai">{{ $infoWaktu['batas_selesai_label'] }}</strong>
+                ({{ config('app.timezone') }}) &mdash;
+                <span id="label-berakhir-karena">{{ $teksAlasanBatas }}</span>.
+            </p>
+        @endif
+
+    
     </div>
 </div>
 @endsection
@@ -134,7 +161,7 @@
         const menit = Math.floor((totalDetik % 3600) / 60);
         const detik = totalDetik % 60;
 
-        return [jam, menit, detik]
+        return (jam ? [jam, menit, detik] : [menit, detik])
             .map((angka) => String(angka).padStart(2, '0'))
             .join(':');
     };
@@ -234,6 +261,10 @@
             sinkronkanWaktu();
         }
     });
+
+    if (window.matchMedia('(max-width: 767px)').matches) {
+        document.querySelector('#ujian details').removeAttribute('open');
+    }
 
     renderCountdown();
     setInterval(renderCountdown, 500);
