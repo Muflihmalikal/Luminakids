@@ -1,18 +1,18 @@
 <?php
 
 use App\Enums\Peran;
+use App\Models\Kategori;
 use App\Http\Controllers\Admin\KategoriController;
 use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Ujian\PersiapanController;
+use App\Http\Controllers\Publik\KategoriController as PublikKategoriController;
 use App\Http\Controllers\Ujian\UjianController;
+use App\Http\Controllers\Peserta\PendaftaranController;
 use App\Http\Middleware\CekPeran;
 use App\Http\Middleware\CekSesiUjian;
-use App\Http\Controllers\Peserta\PendaftaranController;
-use App\Http\Controllers\Publik\KategoriController as PublikKategoriController;
-use App\Models\Kategori;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -75,6 +75,13 @@ Route::middleware(['auth', CekPeran::class . ':' . Peran::Peserta->value])
             ->whereNumber('sesi')
             ->middleware([CekSesiUjian::class, 'throttle:60,1'])
             ->name('waktu');
+
+        Route::put('/{pendaftaran}/kerjakan/{sesi}/jawaban/{soal}', [UjianController::class, 'simpan'])
+            ->whereNumber('pendaftaran')
+            ->whereNumber('sesi')
+            ->whereNumber('soal')
+            ->middleware([CekSesiUjian::class, 'throttle:120,1,jawaban'])
+            ->name('jawaban');
     });
 
 Route::middleware(['auth', CekPeran::class . ':' . Peran::Admin->value])
@@ -88,6 +95,3 @@ Route::middleware(['auth', CekPeran::class . ':' . Peran::Admin->value])
         Route::put('/kategori/{kategori}', [KategoriController::class, 'update'])->name('kategori.update');
         Route::patch('/kategori/{kategori}/toggle-aktif', [KategoriController::class, 'toggleAktif'])->name('kategori.toggle-aktif');
     });
-
-
-

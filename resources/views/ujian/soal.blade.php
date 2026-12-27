@@ -3,9 +3,12 @@
 @section('title', 'Pengerjaan Ujian')
 
 @section('aksi')
-    <a href="{{ route('ujian.persiapan', $pendaftaran) }}" class="btn btn-masuk ujian-btn-kembali">
-        <i class="bi bi-arrow-left me-1" aria-hidden="true"></i> Kembali
-    </a>
+    <div class="d-flex align-items-center gap-2">
+        <span id="status-simpan" class="badge bg-primary-subtle text-primary-emphasis" role="status">Tersimpan</span>
+        <a href="{{ route('ujian.persiapan', $pendaftaran) }}" class="btn btn-masuk ujian-btn-kembali">
+            <i class="bi bi-arrow-left me-1" aria-hidden="true"></i> Kembali
+        </a>
+    </div>
 @endsection
 
 @section('content')
@@ -19,15 +22,9 @@
         <span id="pesan-koneksi">Koneksi terputus. Sesi tetap aman di server dan waktu akan disinkronkan otomatis saat internet kembali.</span>
     </div>
 
-    <div class="ujian-card p-4 p-md-5 text-center">
-        <h1 class="h4 fw-bold text-navy mb-2">Sesi Ujian Aktif</h1>
-        <p class="text-secondary mb-3">{{ $kategori->nama }}</p>
-
-        <div class="d-inline-flex flex-column align-items-center px-4 py-3 rounded-3 bg-light border mb-3">
-            <span class="small text-secondary mb-1">Sisa Waktu (Sinkron Server)</span>
-            <span id="countdown-ujian" class="fs-2 fw-bold font-monospace text-navy">--:--:--</span>
-        </div>
-
+    <div class="ujian-card p-3 text-center">
+        <span class="small text-secondary">{{ $kategori->nama }} &bull; Sisa Waktu</span>
+        <div id="countdown-ujian" class="fs-2 fw-bold font-monospace text-navy">--:--:--</div>
         @if ($infoWaktu['batas_selesai_label'])
             @php
                 $teksAlasanBatas = match ($infoWaktu['berakhir_karena'] ?? 'durasi') {
@@ -47,6 +44,69 @@
         <p class="small text-secondary mb-0" id="status-sinkron-waktu">
             Terakhir sinkron dengan server: baru saja.
         </p>
+    </div>
+
+    <div id="ujian" class="row g-4" data-csrf="{{ csrf_token() }}">
+        <div class="col-lg-8">
+            @forelse ($daftarSoal as $soal)
+                @php
+                    $tipe = $soal->tipe instanceof \BackedEnum ? $soal->tipe->value : $soal->tipe;
+                    $j = $jawaban->get($soal->id);
+                    $dipilih = $tipe === 'esai' ? [] : (json_decode($j?->isi ?? '[]', true) ?: []);
+                @endphp
+                <section class="card soal mb-3" data-tipe="{{ $tipe }}" data-ragu="{{ $j?->ragu_ragu ? 1 : 0 }}"
+                         data-url="{{ route('ujian.jawaban', ['pendaftaran' => $pendaftaran, 'sesi' => $sesi, 'soal' => $soal]) }}"
+                         @if (! $loop->first) hidden @endif>
+                    <div class="card-body p-4">
+                        <span class="badge bg-primary-subtle text-primary-emphasis mb-3">
+                            Soal {{ $loop->iteration }} &bull; {{ ['pg' => 'Pilihan Ganda', 'pg_kompleks' => 'Pilihan Ganda Kompleks', 'esai' => 'Esai'][$tipe] }}
+                        </span>
+                        <p class="soal-teks">{{ $soal->isi }}</p>
+
+                        @if ($tipe === 'esai')
+                            <textarea class="form-control" rows="5" maxlength="10000" aria-label="Jawabanmu">{{ $j?->isi }}</textarea>
+                        @else
+                            @foreach ($soal->opsi->sortBy('id')->values() as $opsi)
+                                <label class="opsi-jawaban mb-2">
+                                    <input type="{{ $tipe === 'pg' ? 'radio' : 'checkbox' }}" class="form-check-input"
+                                           name="soal-{{ $soal->id }}" value="{{ $opsi->id }}" @checked(in_array($opsi->id, $dipilih))>
+                                    <span>{{ chr(65 + $loop->index) }}. {{ $opsi->isi }}</span>
+                                </label>
+                            @endforeach
+                        @endif
+                    </div>
+                </section>
+            @empty
+                <div class="alert alert-info">Soal untuk kategori ini belum tersedia.</div>
+            @endforelse
+
+            <div class="d-flex flex-wrap justify-content-between gap-2">
+                <button type="button" class="btn btn-masuk" id="sebelumnya">&larr; Sebelumnya</button>
+                <button type="button" class="btn btn-masuk" id="ragu" aria-pressed="false"><i class="bi bi-flag"></i> Ragu-ragu</button>
+                <button type="button" class="btn btn-primary" id="selanjutnya">Selanjutnya &rarr;</button>
+            </div>
+        </div>
+
+        <aside class="col-lg-4">
+            <div class="card">
+                <div class="card-body">
+                    <h2 class="h6">Navigasi Nomor Soal</h2>
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                        @foreach ($daftarSoal as $soal)
+                            <button type="button" class="btn nomor">{{ $loop->iteration }}</button>
+                        @endforeach
+                    </div>
+                    <ul class="list-unstyled small mb-3">
+                        <li><span class="badge text-bg-success" id="jml-dijawab">0</span> Sudah dijawab</li>
+                        <li><span class="badge text-bg-accent" id="jml-ragu">0</span> Ragu-ragu</li>
+                        <li><span class="badge text-bg-light border" id="jml-belum">0</span> Belum dijawab</li>
+                        <li><span class="badge text-bg-primary">&nbsp;</span> Sedang dibuka</li>
+                    </ul>
+                    {{-- Pengumpulan jawaban dikerjakan pada FR-30 --}}
+                    <button type="button" class="btn btn-primary w-100" disabled>Selesaikan Ujian</button>
+                </div>
+            </div>
+        </aside>
     </div>
 </div>
 @endsection
@@ -184,4 +244,5 @@
     }
 })();
 </script>
+<script src="{{ asset('js/ujian.js') }}"></script>
 @endpush
