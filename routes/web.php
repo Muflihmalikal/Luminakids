@@ -1,7 +1,6 @@
 <?php
 
 use App\Enums\Peran;
-use App\Models\Kategori;
 use App\Http\Controllers\Admin\KategoriController;
 use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\LoginController;
@@ -11,13 +10,18 @@ use App\Http\Controllers\Ujian\PersiapanController;
 use App\Http\Controllers\Ujian\UjianController;
 use App\Http\Middleware\CekPeran;
 use App\Http\Middleware\CekSesiUjian;
+use App\Http\Controllers\Peserta\PendaftaranController;
+use App\Http\Controllers\Publik\KategoriController as PublikKategoriController;
+use App\Models\Kategori;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('publik.beranda', [
         'kategori' => Kategori::where('is_aktif', true)->orderBy('nama')->get(),
-    ]); 
+    ]);
 })->name('beranda');
+
+Route::get('/kategori', [PublikKategoriController::class, 'index'])->name('kategori.index');
 
 Route::middleware('guest')->group(function () {
     Route::get('/register', [RegisterController::class, 'create'])->name('register');
@@ -34,6 +38,10 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
+
+    Route::post('/pendaftaran/mulai', [PendaftaranController::class, 'mulai'])->name('pendaftaran.mulai');
+    Route::get('/pendaftaran/paket', [PendaftaranController::class, 'create'])->name('pendaftaran.paket');
+    Route::post('/pendaftaran/paket', [PendaftaranController::class, 'store'])->name('pendaftaran.paket.store');
 
     Route::get('/email/verify', [EmailVerificationController::class, 'notice'])->name('verification.notice');
     Route::get('/email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])
@@ -80,3 +88,6 @@ Route::middleware(['auth', CekPeran::class . ':' . Peran::Admin->value])
         Route::put('/kategori/{kategori}', [KategoriController::class, 'update'])->name('kategori.update');
         Route::patch('/kategori/{kategori}/toggle-aktif', [KategoriController::class, 'toggleAktif'])->name('kategori.toggle-aktif');
     });
+
+
+
