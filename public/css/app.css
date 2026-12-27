@@ -438,3 +438,319 @@ h5, .h5 { font-size: 1.125rem; }
   color: var(--bs-primary);
   background-color: var(--bs-primary-bg-subtle);
 }
+
+/* Halaman Ujian (Persiapan & Soal) */
+.ujian-body {
+  min-height: 100vh;
+  background-color: #f4f7fc;
+}
+
+.ujian-topbar {
+  background-color: #ffffff;
+  border-bottom: 1px solid #e6ecf5;
+  padding: 0.75rem 0;
+}
+
+.ujian-logo {
+  height: 36px;
+  width: auto;
+  display: block;
+}
+
+.ujian-btn-kembali {
+  white-space: nowrap;
+}
+
+.text-navy {
+  color: var(--lk-navy, #173270);
+}
+
+.ujian-card {
+  background-color: #ffffff;
+  border: 1px solid #e6edf7;
+  border-radius: 1rem;
+  box-shadow: 0 4px 16px rgba(23, 50, 112, 0.04);
+}
+
+/* Hero Sapaan */
+.ujian-hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 9999px;
+  background-color: #fff7e0;
+  border: 1px solid #fde7ad;
+  color: #a16207;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ujian-hero-title {
+  color: var(--lk-navy, #173270);
+  font-weight: 800;
+  font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+  line-height: 1.25;
+}
+
+.ujian-hero-desc {
+  color: #5b6b82;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  max-width: 62ch;
+}
+
+/* Header & Ikon Kartu */
+.ujian-card-title {
+  color: var(--lk-navy, #173270);
+  font-size: 0.96rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.ujian-icon-box {
+  width: 28px;
+  height: 28px;
+  border-radius: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  flex-shrink: 0;
+}
+
+.ujian-icon-box.is-blue {
+  background-color: #eef4ff;
+  color: var(--bs-primary, #1d63ed);
+}
+
+.ujian-icon-box.is-amber {
+  background-color: #fff7e0;
+  color: #b45309;
+}
+
+/* Accordion khusus ponsel (< 576px) */
+.ujian-accordion-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.95rem 1.1rem;
+  background: transparent;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ujian-chevron {
+  color: #64748b;
+  font-size: 0.9rem;
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.ujian-accordion-trigger[aria-expanded="true"] .ujian-chevron {
+  transform: rotate(180deg);
+}
+
+.ujian-card-body {
+  padding: 0 1.1rem 1.1rem;
+}
+
+@media (min-width: 576px) {
+  .ujian-accordion-trigger {
+    padding: 1.1rem 1.25rem 0.85rem;
+    pointer-events: none;
+    cursor: default;
+  }
+
+  .ujian-chevron {
+    display: none;
+  }
+
+  .ujian-collapse {
+    display: block !important;
+    height: auto !important;
+    visibility: visible !important;
+  }
+
+  .ujian-card-body {
+    padding: 0 1.25rem 1.25rem;
+  }
+}
+
+/* 1. Informasi Ujian */
+.ujian-stat {
+  background-color: #f7f9fd;
+  border: 1px solid #e2eaf6;
+  border-radius: 0.75rem;
+  padding: 0.85rem 0.95rem;
+}
+
+.ujian-stat-label {
+  font-size: 0.75rem;
+  color: #64748b;
+  margin-bottom: 0.2rem;
+}
+
+.ujian-stat-value {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--lk-navy, #173270);
+  line-height: 1.3;
+  word-break: break-word;
+}
+
+.ujian-jenis-bar {
+  background-color: #f2f6ff;
+  border: 1px solid #dde7f7;
+  border-radius: 0.65rem;
+  padding: 0.65rem 0.9rem;
+  font-size: 0.86rem;
+  color: #334155;
+  line-height: 1.45;
+}
+
+.ujian-jenis-icon {
+  color: var(--bs-primary, #1d63ed);
+  font-size: 0.95rem;
+  margin-top: 0.08rem;
+  flex-shrink: 0;
+}
+
+/* 2. Daftar bernomor */
+.ujian-step-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  color: #475569;
+  font-size: 0.87rem;
+  line-height: 1.5;
+}
+
+.ujian-step-list li + li {
+  margin-top: 0.6rem;
+}
+
+.ujian-step-num {
+  width: 21px;
+  height: 21px;
+  border-radius: 9999px;
+  background-color: #eef4ff;
+  color: var(--bs-primary, #1d63ed);
+  font-size: 0.74rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 0.05rem;
+}
+
+/* 3 & 4. Daftar berikon */
+.ujian-icon-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  color: #475569;
+  font-size: 0.87rem;
+  line-height: 1.5;
+}
+
+.ujian-icon-list li + li {
+  margin-top: 0.6rem;
+}
+
+.ujian-item-icon {
+  font-size: 0.92rem;
+  line-height: 1.45;
+  flex-shrink: 0;
+}
+
+.ujian-item-icon.is-muted {
+  color: #64748b;
+}
+
+.ujian-item-icon.is-blue {
+  color: var(--bs-primary, #1d63ed);
+}
+
+/* Pada tablet (576px–991px), daftar Aturan Penggunaan Sistem tampil 2 kolom */
+@media (min-width: 576px) and (max-width: 991.98px) {
+  .ujian-sistem-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem 1.25rem;
+  }
+
+  .ujian-sistem-grid li + li {
+    margin-top: 0;
+  }
+}
+
+/* 5. Konfirmasi Kesiapan */
+.ujian-konfirmasi-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: 0.85rem 1rem;
+  background-color: #f5f8ff;
+  border: 1px solid #dde7f7;
+  border-radius: 0.75rem;
+  color: #334155;
+  font-size: 0.87rem;
+  line-height: 1.5;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.ujian-konfirmasi-card .form-check-input {
+  margin-top: 0.18rem;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.ujian-konfirmasi-card:has(.form-check-input:checked) {
+  background-color: #eef4ff;
+  border-color: rgba(var(--bs-primary-rgb), 0.45);
+}
+
+/* 6. Token Ujian */
+.ujian-token-label {
+  font-size: 0.78rem;
+  color: #64748b;
+  font-weight: 500;
+}
+
+.token-ujian {
+  border: 1.5px solid #cfd8e6;
+  border-radius: 0.5rem;
+  padding: 0.62rem 0.9rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.92rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--lk-navy, #173270);
+}
+
+.token-ujian::placeholder {
+  color: #64748b;
+  opacity: 0.8;
+}
+
+.token-ujian:focus {
+  border-color: var(--bs-primary);
+  box-shadow: 0 0 0 0.2rem rgba(var(--bs-primary-rgb), 0.15);
+}
+
+.ujian-btn-mulai {
+  min-height: 44px;
+  padding-inline: 1.2rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+  border-radius: 0.5rem;
+  white-space: nowrap;
+}
