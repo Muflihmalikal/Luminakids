@@ -41,6 +41,7 @@
                                 :jadwal="$jadwal"
                                 :durasi="$item->durasi"
                                 :jumlah-soal="$jumlahSoal"
+                                :href="auth()->check() ? route('pendaftaran.paket', ['kategori_id' => $item->id]) : route('register')"
                                 label-tombol="Pilih Kategori Ini"
                             >
                                 {{ $deskripsi }}

@@ -10,6 +10,10 @@
     'href' => null,
 ])
 
+@php
+    $targetHref = $href ?? (auth()->check() ? route('pendaftaran.paket') : url('/register'));
+@endphp
+
 <div class="card h-100 rounded-4 border shadow-sm" style="border-color: #DCE3F2;">
     <div class="card-body d-flex flex-column p-4">
         <div class="d-flex justify-content-between align-items-start mb-3">
@@ -50,7 +54,7 @@
         </p>
 
         <a
-            href="{{ $href ?? url('/register') }}"
+            href="{{ $targetHref }}"
             class="btn btn-masuk w-100 d-inline-flex align-items-center justify-content-center fw-semibold"
             style="min-height: 44px;"
         >

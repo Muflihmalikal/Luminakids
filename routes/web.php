@@ -6,7 +6,7 @@ use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
-use App\Http\Controllers\PendaftaranPaketController;
+use App\Http\Controllers\Peserta\PendaftaranController;
 use App\Http\Controllers\Publik\KategoriController as PublikKategoriController;
 use App\Http\Middleware\CekPeran;
 use App\Models\Kategori;
@@ -36,8 +36,8 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 
-    Route::get('/pendaftaran/paket', [PendaftaranPaketController::class, 'create'])->name('pendaftaran.paket');
-    Route::post('/pendaftaran/paket', [PendaftaranPaketController::class, 'store'])->name('pendaftaran.paket.store');
+    Route::get('/pendaftaran/paket', [PendaftaranController::class, 'create'])->name('pendaftaran.paket');
+    Route::post('/pendaftaran/paket', [PendaftaranController::class, 'store'])->name('pendaftaran.paket.store');
 
     Route::get('/email/verify', [EmailVerificationController::class, 'notice'])->name('verification.notice');
     Route::get('/email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])
