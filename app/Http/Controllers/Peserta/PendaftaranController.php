@@ -15,8 +15,22 @@ use Illuminate\View\View;
 
 class PendaftaranController extends Controller
 {
-    public function create(Request $request): View
+    public function mulai(Request $request): RedirectResponse
     {
+        $request->session()->put('boleh_buka_paket', true);
+
+        return redirect()->route('pendaftaran.paket', $request->only('kategori'));
+    }
+
+    public function create(Request $request): View|RedirectResponse
+    {
+        // Izinkan hanya jika datang dari tombol (session) ATAU redirect balik bawa error validasi
+        if (! $request->session()->has('boleh_buka_paket') && ! $request->session()->has('errors')) {
+            return redirect()
+                ->route('kategori.index')
+                ->with('error', 'Silakan akses halaman pendaftaran melalui tombol daftar terlebih dahulu.');
+        }
+
         $kategori = Kategori::where('is_aktif', true)
             ->orderBy('nama')
             ->get();
@@ -77,7 +91,7 @@ class PendaftaranController extends Controller
             'user' => $request->user(),
             'kategori' => $kategori,
             'paketList' => $paketList,
-            'paketTerpilih' => old('paket', $request->query('paket', 'juara')),
+            'paketTerpilih' => old('paket', $request->query('paket')),
             'kategoriTerpilih' => old('kategori_ids', []),
             'kategoriTerdaftar' => $kategoriTerdaftar,
         ]);
@@ -88,6 +102,8 @@ class PendaftaranController extends Controller
         $peserta = $request->user()?->peserta;
 
         if (! $peserta) {
+            $request->session()->put('boleh_buka_paket', true);
+
             return back()
                 ->withInput()
                 ->withErrors(['kategori_ids' => 'Profil peserta belum ditemukan.']);
@@ -145,8 +161,14 @@ class PendaftaranController extends Controller
 
                 DB::table('pendaftaran')->insert($rows);
             });
+        } catch (ValidationException $exception) {
+            $request->session()->put('boleh_buka_paket', true);
+
+            throw $exception;
         } catch (QueryException $exception) {
             if ($this->isDuplicateKeyException($exception)) {
+                $request->session()->put('boleh_buka_paket', true);
+
                 return back()
                     ->withInput()
                     ->withErrors([
@@ -161,6 +183,9 @@ class PendaftaranController extends Controller
             'paket' => $paketKode,
             'kategori_ids' => $kategoriIds,
         ]);
+
+        // Hapus izin setelah pendaftaran selesai supaya URL tidak bisa dibuka lagi
+        $request->session()->forget('boleh_buka_paket');
 
         return redirect()
             ->route('beranda')

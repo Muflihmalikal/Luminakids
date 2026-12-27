@@ -36,6 +36,7 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 
+    Route::post('/pendaftaran/mulai', [PendaftaranController::class, 'mulai'])->name('pendaftaran.mulai');
     Route::get('/pendaftaran/paket', [PendaftaranController::class, 'create'])->name('pendaftaran.paket');
     Route::post('/pendaftaran/paket', [PendaftaranController::class, 'store'])->name('pendaftaran.paket.store');
 
@@ -59,3 +60,6 @@ Route::middleware(['auth', CekPeran::class.':'.Peran::Admin->value])
         Route::put('/kategori/{kategori}', [KategoriController::class, 'update'])->name('kategori.update');
         Route::patch('/kategori/{kategori}/toggle-aktif', [KategoriController::class, 'toggleAktif'])->name('kategori.toggle-aktif');
     });
+
+
+
