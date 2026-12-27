@@ -3,12 +3,34 @@
 @section('title', 'Pengerjaan Ujian')
 
 @section('aksi')
-    <a href="{{ route('ujian.persiapan', $pendaftaran) }}" class="btn btn-masuk ujian-btn-kembali">
-        <i class="bi bi-arrow-left me-1" aria-hidden="true"></i> Kembali
-    </a>
+    <div class="d-flex flex-grow-1 flex-wrap align-items-center justify-content-between gap-2 ms-3">
+        <div class="lh-sm">
+            <div class="fw-bold text-navy">{{ $kategori->nama }}@if ($pendaftaran->peserta) &mdash; Kelas {{ $pendaftaran->peserta->kelas }} SD @endif</div>
+            <small class="text-secondary">{{ auth()->user()?->name ?? 'Peserta Contoh' }}</small>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <span id="status-simpan" class="badge bg-success-subtle text-success border border-success-subtle" role="status">Tersimpan</span>
+            <span class="badge text-bg-accent font-monospace fs-6"><i class="bi bi-stopwatch" aria-hidden="true"></i> <span id="countdown-ujian">--:--</span></span>
+        </div>
+    </div>
 @endsection
 
 @section('content')
+<style>
+    #ujian .card-nav { border-radius: 1rem; }
+    #ujian .nomor { width: 44px; padding: 0; }
+    #ujian #ragu { background: var(--lk-accent-soft); border-color: var(--lk-accent); color: #584400; }
+    #ujian #ragu.btn-accent { background: var(--lk-accent); color: var(--lk-on-accent); }
+    #ujian .soal-teks { font-size: 1.1rem; }
+    #ujian .opsi-jawaban { font-size: 1rem; min-height: 48px; border-width: 1px; }
+    #ujian .aksi-soal { display: grid; gap: .5rem; grid-template-columns: 1fr 1fr; grid-template-areas: "kiri kanan" "ragu ragu"; }
+    #sebelumnya { grid-area: kiri; } #ragu { grid-area: ragu; } #selanjutnya { grid-area: kanan; }
+    @media (min-width: 768px) {
+        #ujian .aksi-soal { display: flex; justify-content: space-between; }
+        #ujian summary { pointer-events: none; list-style: none; }
+        #ujian summary .bi-chevron-down { display: none; }
+    }
+</style>
 <div class="d-flex flex-column gap-3"
      id="panel-sesi-ujian"
      data-sisa-detik="{{ $infoWaktu['sisa_detik'] }}"
@@ -19,15 +41,82 @@
         <span id="pesan-koneksi">Koneksi terputus. Sesi tetap aman di server dan waktu akan disinkronkan otomatis saat internet kembali.</span>
     </div>
 
-    <div class="ujian-card p-4 p-md-5 text-center">
-        <h1 class="h4 fw-bold text-navy mb-2">Sesi Ujian Aktif</h1>
-        <p class="text-secondary mb-3">{{ $kategori->nama }}</p>
+    <div id="ujian" class="row g-4" data-csrf="{{ csrf_token() }}">
+        <div class="col-lg-8">
+            @forelse ($daftarSoal as $soal)
+                @php
+                    $tipe = $soal->tipe instanceof \BackedEnum ? $soal->tipe->value : $soal->tipe;
+                    $j = $jawaban->get($soal->id);
+                    $dipilih = $tipe === 'esai' ? [] : (json_decode($j?->isi ?? '[]', true) ?: []);
+                @endphp
+                <section class="card soal mb-3" data-tipe="{{ $tipe }}" data-ragu="{{ $j?->ragu_ragu ? 1 : 0 }}"
+                         data-url="{{ route('ujian.jawaban', ['pendaftaran' => $pendaftaran, 'sesi' => $sesi, 'soal' => $soal]) }}"
+                         @if (! $loop->first) hidden @endif>
+                    <div class="card-body p-4">
+                        @php
+                            [$namaTipe, $warna, $petunjuk] = [
+                                'pg' => ['Pilihan Ganda', 'primary', 'Pilih 1 jawaban benar'],
+                                'pg_kompleks' => ['Pilihan Ganda Kompleks', 'warning', 'Pilih semua yang benar'],
+                                'esai' => ['Esai Singkat', 'success', 'Tulis langkah atau jawabanmu'],
+                            ][$tipe];
+                        @endphp
+                        <div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
+                            <span class="badge bg-{{ $warna }}-subtle text-{{ $warna }}-emphasis">Soal {{ $loop->iteration }} &bull; {{ $namaTipe }}</span>
+                            <small class="text-secondary">{{ $petunjuk }}</small>
+                        </div>
+                        <p class="soal-teks">{{ $soal->isi }}</p>
 
-        <div class="d-inline-flex flex-column align-items-center px-4 py-3 rounded-3 bg-light border mb-3">
-            <span class="small text-secondary mb-1">Sisa Waktu (Sinkron Server)</span>
-            <span id="countdown-ujian" class="fs-2 fw-bold font-monospace text-navy">--:--:--</span>
+                        @if ($tipe === 'esai')
+                            <textarea class="form-control" rows="5" maxlength="10000" aria-label="Jawabanmu">{{ $j?->isi }}</textarea>
+                        @else
+                            @foreach ($soal->opsi->sortBy('id')->values() as $opsi)
+                                <label class="opsi-jawaban mb-2">
+                                    <input type="{{ $tipe === 'pg' ? 'radio' : 'checkbox' }}" class="form-check-input"
+                                           name="soal-{{ $soal->id }}" value="{{ $opsi->id }}" @checked(in_array($opsi->id, $dipilih))>
+                                    <span>{{ chr(65 + $loop->index) }}. {{ $opsi->isi }}</span>
+                                </label>
+                            @endforeach
+                        @endif
+                    </div>
+                </section>
+            @empty
+                <div class="alert alert-info">Soal untuk kategori ini belum tersedia.</div>
+            @endforelse
+
+            <div class="card card-nav"><div class="card-body p-3 aksi-soal">
+                <button type="button" class="btn btn-masuk" id="sebelumnya">&larr; Sebelumnya</button>
+                <button type="button" class="btn btn-masuk" id="ragu" aria-pressed="false"><i class="bi bi-flag"></i> Ragu-ragu</button>
+                <button type="button" class="btn btn-primary" id="selanjutnya">Selanjutnya &rarr;</button>
+            </div></div>
         </div>
 
+        <aside class="col-lg-4">
+            <div class="card card-nav">
+                <div class="card-body p-3 d-flex flex-column flex-md-row flex-lg-column gap-3 align-items-md-center align-items-lg-stretch">
+                    <details class="flex-grow-1" open>
+                        <summary class="d-flex justify-content-between align-items-center fw-bold text-navy mb-2">
+                            <span>Navigasi Nomor Soal <i class="bi bi-chevron-down" aria-hidden="true"></i></span>
+                            <span class="badge bg-primary-subtle text-primary-emphasis" id="posisi"></span>
+                        </summary>
+                        <div class="d-flex flex-wrap gap-2 mb-2">
+                            @foreach ($daftarSoal as $soal)
+                                <button type="button" class="btn nomor">{{ $loop->iteration }}</button>
+                            @endforeach
+                        </div>
+                        <div class="d-flex flex-wrap gap-2 small text-secondary">
+                            <span><span class="badge text-bg-success" id="jml-dijawab">0</span> Dijawab</span>
+                            <span><span class="badge text-bg-accent" id="jml-ragu">0</span> Ragu-ragu</span>
+                            <span><span class="badge text-bg-light border" id="jml-belum">0</span> Belum</span>
+                        </div>
+                    </details>
+                    {{-- Pengumpulan jawaban dikerjakan pada FR-30 --}}
+                    <button type="button" class="btn btn-primary" id="selesai" disabled><i class="bi bi-check-circle"></i> Selesaikan Ujian</button>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <div class="text-center">
         @if ($infoWaktu['batas_selesai_label'])
             @php
                 $teksAlasanBatas = match ($infoWaktu['berakhir_karena'] ?? 'durasi') {
@@ -44,9 +133,7 @@
             </p>
         @endif
 
-        <p class="small text-secondary mb-0" id="status-sinkron-waktu">
-            Terakhir sinkron dengan server: baru saja.
-        </p>
+    
     </div>
 </div>
 @endsection
@@ -74,7 +161,7 @@
         const menit = Math.floor((totalDetik % 3600) / 60);
         const detik = totalDetik % 60;
 
-        return [jam, menit, detik]
+        return (jam ? [jam, menit, detik] : [menit, detik])
             .map((angka) => String(angka).padStart(2, '0'))
             .join(':');
     };
@@ -175,6 +262,10 @@
         }
     });
 
+    if (window.matchMedia('(max-width: 767px)').matches) {
+        document.querySelector('#ujian details').removeAttribute('open');
+    }
+
     renderCountdown();
     setInterval(renderCountdown, 500);
     setInterval(sinkronkanWaktu, 30000);
@@ -184,4 +275,5 @@
     }
 })();
 </script>
+<script src="{{ asset('js/ujian.js') }}"></script>
 @endpush

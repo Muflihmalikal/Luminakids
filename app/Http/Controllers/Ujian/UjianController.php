@@ -3,8 +3,11 @@
 namespace App\Http\Controllers\Ujian;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Ujian\SimpanJawabanRequest;
+use App\Models\Jawaban;
 use App\Models\Pendaftaran;
 use App\Models\SesiUjian;
+use App\Models\Soal;
 use App\Services\Ujian\SesiUjianService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\View\View;
@@ -23,6 +26,8 @@ class UjianController extends Controller
             'pendaftaran' => $pendaftaran,
             'kategori' => $pendaftaran->kategori,
             'sesi' => $sesi,
+            'daftarSoal' => $pendaftaran->kategori->soal()->with('opsi:id,soal_id,isi')->orderBy('id')->get(),
+            'jawaban' => Jawaban::where('sesi_id', $sesi->id)->get()->keyBy('soal_id'),
             'infoWaktu' => $this->sesiService->infoWaktu($sesi),
         ]);
     }
@@ -33,5 +38,23 @@ class UjianController extends Controller
             'status' => 'aktif',
             ...$this->sesiService->infoWaktu($sesi),
         ]);
+    }
+
+    public function simpan(SimpanJawabanRequest $request, Pendaftaran $pendaftaran, SesiUjian $sesi, Soal $soal): JsonResponse
+    {
+        abort_unless((int) $soal->kategori_id === (int) $pendaftaran->kategori_id, 404);
+
+        $isi = $request->validated('jawaban');
+
+        if (is_array($isi)) {
+            $isi = $isi ? json_encode(array_map('intval', array_values($isi))) : null;
+        }
+
+        Jawaban::updateOrCreate(
+            ['sesi_id' => $sesi->id, 'soal_id' => $soal->id],
+            ['isi' => $isi, 'ragu_ragu' => $request->boolean('ragu_ragu')]
+        );
+
+        return response()->json(['tersimpan' => true]);
     }
 }
