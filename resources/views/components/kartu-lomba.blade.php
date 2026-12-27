@@ -8,6 +8,7 @@
     'jumlahSoal' => null,
     'labelTombol' => 'Pilih Kategori Ini',
     'href' => null,
+    'kategoriId' => null,
 ])
 
 <div class="card h-100 rounded-4 border shadow-sm" style="border-color: #DCE3F2;">
@@ -49,12 +50,36 @@
             Rp{{ number_format((float) $biaya, 0, ',', '.') }}
         </p>
 
-        <a
-            href="{{ $href ?? url('/register') }}"
-            class="btn btn-masuk w-100 d-inline-flex align-items-center justify-content-center fw-semibold"
-            style="min-height: 44px;"
-        >
-            {{ $labelTombol }}
-        </a>
+        @if ($href)
+            <a
+                href="{{ $href }}"
+                class="btn btn-masuk w-100 d-inline-flex align-items-center justify-content-center fw-semibold"
+                style="min-height: 44px;"
+            >
+                {{ $labelTombol }}
+            </a>
+        @elseif (auth()->check())
+            <form method="POST" action="{{ route('pendaftaran.mulai') }}" class="w-100">
+                @csrf
+                @if (! is_null($kategoriId))
+                    <input type="hidden" name="kategori" value="{{ $kategoriId }}">
+                @endif
+                <button
+                    type="submit"
+                    class="btn btn-masuk w-100 d-inline-flex align-items-center justify-content-center fw-semibold"
+                    style="min-height: 44px;"
+                >
+                    {{ $labelTombol }}
+                </button>
+            </form>
+        @else
+            <a
+                href="{{ url('/register') }}"
+                class="btn btn-masuk w-100 d-inline-flex align-items-center justify-content-center fw-semibold"
+                style="min-height: 44px;"
+            >
+                {{ $labelTombol }}
+            </a>
+        @endif
     </div>
 </div>
