@@ -1,20 +1,24 @@
 <?php
 
 use App\Enums\Peran;
-use App\Models\Kategori;
 use App\Http\Controllers\Admin\KategoriController;
 use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\PendaftaranPaketController;
+use App\Http\Controllers\Publik\KategoriController as PublikKategoriController;
 use App\Http\Middleware\CekPeran;
+use App\Models\Kategori;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('publik.beranda', [
         'kategori' => Kategori::where('is_aktif', true)->orderBy('nama')->get(),
-    ]); 
+    ]);
 })->name('beranda');
+
+Route::get('/kategori', [PublikKategoriController::class, 'index'])->name('kategori.index');
 
 Route::middleware('guest')->group(function () {
     Route::get('/register', [RegisterController::class, 'create'])->name('register');
@@ -32,6 +36,9 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 
+    Route::get('/pendaftaran/paket', [PendaftaranPaketController::class, 'create'])->name('pendaftaran.paket');
+    Route::post('/pendaftaran/paket', [PendaftaranPaketController::class, 'store'])->name('pendaftaran.paket.store');
+
     Route::get('/email/verify', [EmailVerificationController::class, 'notice'])->name('verification.notice');
     Route::get('/email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])
         ->middleware(['signed', 'throttle:6,1'])
@@ -41,7 +48,7 @@ Route::middleware('auth')->group(function () {
         ->name('verification.send');
 });
 
-Route::middleware(['auth', CekPeran::class . ':' . Peran::Admin->value])
+Route::middleware(['auth', CekPeran::class.':'.Peran::Admin->value])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
