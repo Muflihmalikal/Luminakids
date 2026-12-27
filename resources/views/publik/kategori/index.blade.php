@@ -6,19 +6,9 @@
 <section class="py-4 py-md-5 mx-auto" style="max-width: 1140px;">
     <div class="card border rounded-4 shadow-sm overflow-hidden" style="border-color: #DCE3F2;">
         <div class="card-body p-4 p-md-5">
-            <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
-                <div>
-                    <h1 class="h2 fw-bold mb-1" style="color: #14213D;">Daftar Kategori Lomba</h1>
-                    <p class="mb-0" style="color: #55607A;">Lihat kelas, biaya, jadwal, durasi, dan jumlah soal sebelum mendaftar.</p>
-                </div>
-                <a
-                    href="{{ url('/') }}"
-                    class="lk-back-link d-inline-flex align-items-center gap-2 px-3 py-2 text-nowrap"
-                    style="min-height: 44px;"
-                >
-                    <i class="bi bi-arrow-left" aria-hidden="true"></i>
-                    <span>Kembali ke Beranda</span>
-                </a>
+            <div class="mb-4">
+                <h1 class="h2 fw-bold mb-1" style="color: #14213D;">Daftar Kategori Lomba</h1>
+                <p class="mb-0" style="color: #55607A;">Lihat kelas, biaya, jadwal, durasi, dan jumlah soal sebelum mendaftar.</p>
             </div>
 
             @if ($kategori->isEmpty())

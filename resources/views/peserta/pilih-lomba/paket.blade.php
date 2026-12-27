@@ -8,17 +8,9 @@
         <div class="card-body p-4 p-md-5">
             <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
                 <div>
-                    <a
-                        href="{{ url('/') }}"
-                        class="lk-back-link d-inline-flex align-items-center gap-2 mb-2 text-nowrap"
-                        style="min-height: 44px;"
-                    >
-                        <i class="bi bi-arrow-left" aria-hidden="true"></i>
-                        <span>Kembali ke Beranda</span>
-                    </a>
                     <h1 class="h2 fw-bold mb-1" style="color: #14213D;">Pilih Lomba & Paket Belajar</h1>
                     <p class="mb-0" style="color: #55607A;">
-                        Peserta: <strong>{{ auth()->user()->name ?? 'Peserta' }}</strong>
+                        Peserta: <strong>{{ $user->name ?? auth()->user()->name ?? 'Peserta' }}</strong>
                     </p>
                 </div>
                 <span class="badge bg-primary-subtle text-primary-emphasis px-3 py-2 rounded-pill">
@@ -26,45 +18,9 @@
                 </span>
             </div>
 
-            @php
-                $paketList = [
-                    [
-                        'kode' => 'mandiri',
-                        'nama' => 'Paket Mandiri',
-                        'subjudul' => 'Untuk 1 kategori lomba pilihan.',
-                        'harga' => 'Rp 50.000',
-                        'maks' => 1,
-                        'unggulan' => false,
-                        'btn' => 'btn-outline-secondary',
-                        'fitur' => ['Akses ujian online 1 kategori', 'Laporan skor PDF resmi', 'E-Sertifikat peserta'],
-                    ],
-                    [
-                        'kode' => 'juara',
-                        'nama' => 'Paket Juara (2 Kategori)',
-                        'subjudul' => 'Kombinasi 2 kategori lomba bebas.',
-                        'harga' => 'Rp 85.000',
-                        'badge' => 'Paling Populer • Hemat Rp 15.000',
-                        'maks' => 2,
-                        'unggulan' => true,
-                        'btn' => 'btn-primary',
-                        'fitur' => ['Akses ujian 2 kategori lomba', 'Simulasi latihan soal', 'Laporan skor PDF & E-Sertifikat'],
-                    ],
-                    [
-                        'kode' => 'lengkap',
-                        'nama' => 'Paket Lengkap (3 Kategori)',
-                        'subjudul' => 'Ikuti semua kategori dengan bimbingan tryout.',
-                        'harga' => 'Rp 120.000',
-                        'maks' => 3,
-                        'unggulan' => false,
-                        'btn' => 'btn-warning',
-                        'fitur' => ['Semua 3 kategori lomba', 'Pembahasan soal & tryout', 'Laporan skor PDF & E-Sertifikat'],
-                    ],
-                ];
-            @endphp
-
-            <form method="POST" action="{{ url()->current() }}" id="form-paket-lomba">
+            <form method="POST" action="{{ route('pendaftaran.paket.store') }}" id="form-paket-lomba">
                 @csrf
-                <input type="hidden" name="paket" id="input-paket" value="{{ request('paket', old('paket', '')) }}">
+                <input type="hidden" name="paket" id="input-paket" value="{{ $paketTerpilih }}">
 
                 {{-- 1. PILIH PAKET DULU --}}
                 <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-3">
@@ -74,27 +30,34 @@
 
                 <div class="row g-4">
                     @foreach ($paketList as $paket)
+                        @php
+                            $btnClass = match ($paket['kode']) {
+                                'juara' => 'btn-primary',
+                                'lengkap' => 'btn-warning',
+                                default => 'btn-outline-secondary',
+                            };
+                        @endphp
                         <div class="col-12 col-md-4">
                             <div
                                 class="card h-100 rounded-4 p-4 lk-paket-card {{ $paket['unggulan'] ? 'border-primary border-2 shadow-sm' : 'border' }}"
                                 data-kode="{{ $paket['kode'] }}"
-                                data-maks="{{ $paket['maks'] }}"
+                                data-maks="{{ $paket['jumlah_kategori'] }}"
                                 data-nama="{{ $paket['nama'] }}"
                                 style="border-color: #DCE3F2; transition: all .2s ease;"
                             >
-                                @if (!empty($paket['badge']))
+                                @if (!empty($paket['diskon_label']))
                                     <span
                                         class="badge align-self-start mb-2 px-3 py-2 fw-semibold"
                                         style="background-color: #FFF1C2; color: #6B4E00;"
                                     >
-                                        {{ $paket['badge'] }}
+                                        Paling Populer • {{ $paket['diskon_label'] }}
                                     </span>
                                 @endif
 
                                 <h3 class="h5 fw-bold mb-1" style="color: #14213D;">{{ $paket['nama'] }}</h3>
                                 <p class="small mb-3" style="color: #55607A;">{{ $paket['subjudul'] }}</p>
 
-                                <div class="h4 fw-bold mb-3" style="color: #14213D;">{{ $paket['harga'] }}</div>
+                                <div class="h4 fw-bold mb-3" style="color: #14213D;">{{ $paket['harga_label'] }}</div>
 
                                 <ul class="list-unstyled small mb-4 flex-grow-1" style="color: #55607A;">
                                     @foreach ($paket['fitur'] as $fitur)
@@ -107,10 +70,10 @@
 
                                 <button
                                     type="button"
-                                    class="btn w-100 fw-semibold d-inline-flex align-items-center justify-content-center btn-pilih-paket {{ $paket['btn'] }}"
+                                    class="btn w-100 fw-semibold d-inline-flex align-items-center justify-content-center btn-pilih-paket {{ $btnClass }}"
                                     style="min-height: 44px;"
                                     data-kode="{{ $paket['kode'] }}"
-                                    data-maks="{{ $paket['maks'] }}"
+                                    data-maks="{{ $paket['jumlah_kategori'] }}"
                                     data-nama="{{ $paket['nama'] }}"
                                 >
                                     Pilih {{ explode(' (', $paket['nama'])[0] }}
@@ -161,6 +124,7 @@
                                             value="{{ $item->id }}"
                                             id="kategori-{{ $item->id }}"
                                             style="width: 1.25rem; height: 1.25rem;"
+                                            @checked(in_array($item->id, (array) $kategoriTerpilih))
                                         >
                                     </div>
                                 </label>
@@ -200,11 +164,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function updateStatusKategori() {
         const terpilih = checkboxes.filter(cb => cb.checked).length;
-        badgeKuota.textContent = `${terpilih} / ${maksKategori} kategori dipilih`;
+        badgeKuota.textContent = maksKategori > 0
+            ? `${terpilih} / ${maksKategori} kategori dipilih`
+            : `${terpilih} dipilih`;
 
         checkboxes.forEach(cb => {
             const label = cb.closest('.lk-kategori-item');
-            if (terpilih >= maksKategori && !cb.checked) {
+            if (maksKategori > 0 && terpilih >= maksKategori && !cb.checked) {
                 cb.disabled = true;
                 label.classList.add('opacity-50');
                 label.style.cursor = 'not-allowed';
@@ -217,12 +183,12 @@ document.addEventListener('DOMContentLoaded', () => {
             label.classList.toggle('bg-primary-subtle', cb.checked);
         });
 
-        btnLanjut.disabled = terpilih !== maksKategori;
+        btnLanjut.disabled = maksKategori === 0 || terpilih !== maksKategori;
     }
 
-    function pilihPaket(kode, maks, nama, autoScroll = true) {
+    function pilihPaket(kode, maks, nama, autoScroll = true, preserveChecked = false) {
         inputPaket.value = kode;
-        maksKategori = parseInt(maks, 10);
+        maksKategori = parseInt(maks, 10) || 0;
 
         paketCards.forEach(card => {
             const aktif = card.dataset.kode === kode;
@@ -231,13 +197,15 @@ document.addEventListener('DOMContentLoaded', () => {
             card.classList.toggle('shadow', aktif);
         });
 
-        checkboxes.forEach(cb => {
-            cb.checked = false;
-            cb.disabled = false;
-        });
+        if (!preserveChecked) {
+            checkboxes.forEach(cb => {
+                cb.checked = false;
+                cb.disabled = false;
+            });
 
-        if (maksKategori === checkboxes.length) {
-            checkboxes.forEach(cb => cb.checked = true);
+            if (maksKategori > 0 && maksKategori === checkboxes.length) {
+                checkboxes.forEach(cb => cb.checked = true);
+            }
         }
 
         infoKuota.textContent = `Anda memilih ${nama}. Silakan pilih tepat ${maksKategori} kategori lomba.`;
@@ -251,7 +219,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     paketButtons.forEach(btn => {
         btn.addEventListener('click', () => {
-            pilihPaket(btn.dataset.kode, btn.dataset.maks, btn.dataset.nama, true);
+            pilihPaket(btn.dataset.kode, btn.dataset.maks, btn.dataset.nama, true, false);
         });
     });
 
@@ -260,9 +228,10 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     if (inputPaket.value) {
-        const btnAwal = paketButtons.find(b => b.dataset.kode === inputPaket.value);
-        if (btnAwal) {
-            pilihPaket(btnAwal.dataset.kode, btnAwal.dataset.maks, btnAwal.dataset.nama, false);
+        const cardAwal = paketCards.find(c => c.dataset.kode === inputPaket.value);
+        if (cardAwal) {
+            const adaCheckedLama = checkboxes.some(cb => cb.checked);
+            pilihPaket(cardAwal.dataset.kode, cardAwal.dataset.maks, cardAwal.dataset.nama, false, adaCheckedLama);
         }
     }
 });

@@ -59,7 +59,7 @@ class PendaftaranPaketController extends Controller
             ],
         ];
 
-        return view('pendaftaran.paket', [
+        return view('peserta.pilih-lomba.paket', [
             'user' => $request->user(),
             'kategori' => $kategori,
             'paketList' => $paketList,
