@@ -15,6 +15,7 @@ use App\Http\Controllers\Peserta\PendaftaranController;
 use App\Http\Middleware\CekPeran;
 use App\Http\Middleware\CekSesiUjian;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Peserta\DashboardController;
 
 Route::get('/', function () {
     return view('publik.beranda', [
@@ -40,6 +41,7 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 
+    Route::get('/dashboard', [DashboardController::class, 'index']) ->name('peserta.dashboard');
     Route::post('/pendaftaran/mulai', [PendaftaranController::class, 'mulai'])->name('pendaftaran.mulai');
     Route::get('/pendaftaran/paket', [PendaftaranController::class, 'create'])->name('pendaftaran.paket');
     Route::post('/pendaftaran/paket', [PendaftaranController::class, 'store'])->name('pendaftaran.paket.store');

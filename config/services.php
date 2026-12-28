@@ -35,4 +35,8 @@ return [
         ],
     ],
 
+    'lumina' => [
+        'grup_wa_url' => env('LUMINA_GRUP_WA_URL'),
+    ],
+
 ];

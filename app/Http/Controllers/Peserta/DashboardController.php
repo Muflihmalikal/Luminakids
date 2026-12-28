@@ -1,0 +1,35 @@
+<?php
+
+namespace App\Http\Controllers\Peserta;
+
+use App\Http\Controllers\Controller;
+use App\Models\Pendaftaran;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+class DashboardController extends Controller
+{
+    public function index(Request $request): View
+    {
+        $user = $request->user();
+
+        $pendaftarans = Pendaftaran::query()
+            ->with(['invoice', 'peserta', 'kategori'])
+            ->whereHas('peserta', fn ($query) => $query->where('user_id', $user->id))
+            ->latest('id')
+            ->get();
+
+        // BR-01: token, jadwal, dan grup WA hanya tampil jika pembayaran lunas
+        $isLunas = $pendaftarans->contains(fn (Pendaftaran $pendaftaran) => $pendaftaran->isLunas());
+        $grupWaUrl = $isLunas ? config('services.lumina.grup_wa_url') : null;
+        $pendaftaranUtama = $pendaftarans->first();
+
+        return view('peserta.dashboard', [
+            'user' => $user,
+            'pendaftarans' => $pendaftarans,
+            'pendaftaranUtama' => $pendaftaranUtama,
+            'isLunas' => $isLunas,
+            'grupWaUrl' => $grupWaUrl,
+        ]);
+    }
+}
