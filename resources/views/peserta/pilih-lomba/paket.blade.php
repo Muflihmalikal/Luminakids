@@ -28,6 +28,15 @@
             </div>
             @endif
 
+            @php
+            $kategoriTerpilihAktif = old('kategori_ids', (array) $kategoriTerpilih);
+            $bentrokAktif = session('bentrok_jadwal', $bentrokJadwal ?? []);
+            $punyaErrorKategori = $errors->has('kategori_ids.0')
+                || $errors->has('kategori_ids.*')
+                || $errors->has('jadwal')
+                || ! empty($bentrokAktif);
+            @endphp
+
             <form method="POST" action="{{ route('pendaftaran.paket.store') }}" id="form-paket-lomba">
                 @csrf
                 <input type="hidden" name="paket" id="input-paket" value="{{ old('paket', $paketTerpilih) }}">
@@ -90,11 +99,7 @@
                     @endforeach
                 </div>
 
-                {{-- 2. KATEGORI (HIDDEN DULU, MUNCUL SETELAH PILIH PAKET ATAU ADA ERROR) --}}
-                @php
-                $kategoriTerpilihAktif = old('kategori_ids', (array) $kategoriTerpilih);
-                $punyaErrorKategori = $errors->has('kategori_ids.0') || $errors->has('kategori_ids.*');
-                @endphp
+                {{-- 2. KATEGORI (HIDDEN DULU, MUNCUL SETELAH PILIH PAKET ATAU ADA ERROR / BENTROK) --}}
                 <div
                     id="section-kategori"
                     class="mt-5 pt-4 border-top {{ $punyaErrorKategori ? '' : 'd-none' }}"
@@ -108,8 +113,6 @@
                             0 dipilih
                         </span>
                     </div>
-
-
 
                     <div class="row row-cols-1 row-cols-md-3 g-3 mb-4">
                         @foreach ($kategori as $item)
@@ -146,6 +149,41 @@
                         </div>
                         @endforeach
                     </div>
+
+                    {{-- PERINGATAN JADWAL BENTROK SEBELUM LANJUT KE PEMBAYARAN --}}
+                    @if (! empty($bentrokAktif))
+                    <div class="alert alert-warning border-warning rounded-3 mb-4" role="alert" id="alert-bentrok-jadwal">
+                        <div class="d-flex align-items-start gap-2">
+                            <i class="bi bi-exclamation-triangle-fill fs-5 flex-shrink-0" aria-hidden="true"></i>
+                            <div>
+                                <div class="fw-semibold mb-1">Peringatan Jadwal Lomba Bentrok</div>
+                                <p class="small mb-2">Kategori berikut memiliki waktu pelaksanaan yang saling bertabrakan:</p>
+                                <ul class="small mb-2 ps-3">
+                                    @foreach ($bentrokAktif as $pair)
+                                    <li>
+                                        <strong>{{ $pair['kategori_a'] }}</strong> ({{ $pair['rentang_a'] }})
+                                        bentrok dengan
+                                        <strong>{{ $pair['kategori_b'] }}</strong> ({{ $pair['rentang_b'] }})
+                                    </li>
+                                    @endforeach
+                                </ul>
+                                <div class="form-check mt-2">
+                                    <input
+                                        class="form-check-input"
+                                        type="checkbox"
+                                        value="1"
+                                        id="konfirmasi_bentrok"
+                                        name="konfirmasi_bentrok"
+                                        @checked(old('konfirmasi_bentrok'))
+                                    >
+                                    <label class="form-check-label small" for="konfirmasi_bentrok">
+                                        Saya memahami jadwal bentrok ini dan tetap ingin melanjutkan.
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    @endif
 
                     <div class="d-flex justify-content-end">
                         <button

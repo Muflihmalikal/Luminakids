@@ -5,16 +5,22 @@ namespace App\Http\Controllers\Peserta;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Peserta\SimpanPendaftaranRequest;
 use App\Models\Kategori;
+use App\Services\Pendaftaran\DeteksiBentrokJadwalService;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class PendaftaranController extends Controller
 {
+    public function __construct(
+        private readonly DeteksiBentrokJadwalService $deteksiBentrokJadwal,
+    ) {}
+
     public function mulai(Request $request): RedirectResponse
     {
         $request->session()->put('boleh_buka_paket', true);
@@ -87,13 +93,28 @@ class PendaftaranController extends Controller
                 ->all()
             : [];
 
+        $kategoriTerpilih = old('kategori_ids', []);
+        $bentrokJadwal = $request->session()->get('bentrok_jadwal');
+
+        if (! is_array($bentrokJadwal)) {
+            $selectedIds = collect((array) $kategoriTerpilih)
+                ->map(fn ($id) => (int) $id)
+                ->unique()
+                ->all();
+
+            $bentrokJadwal = $selectedIds !== []
+                ? $this->deteksiBentrokJadwal->deteksi($kategori->whereIn('id', $selectedIds))
+                : [];
+        }
+
         return view('peserta.pilih-lomba.paket', [
             'user' => $request->user(),
             'kategori' => $kategori,
             'paketList' => $paketList,
             'paketTerpilih' => old('paket', $request->query('paket')),
-            'kategoriTerpilih' => old('kategori_ids', []),
+            'kategoriTerpilih' => $kategoriTerpilih,
             'kategoriTerdaftar' => $kategoriTerdaftar,
+            'bentrokJadwal' => $bentrokJadwal,
         ]);
     }
 
@@ -117,14 +138,25 @@ class PendaftaranController extends Controller
             ->all();
 
         $paketKode = (string) $request->validated('paket');
-        $paketId = DB::table('paket')->where('kode', $paketKode)->value('id');
+        $paketId = $this->resolvePaketId($paketKode);
 
         try {
-            DB::transaction(function () use ($peserta, $kategoriIds, $paketId): void {
-                Kategori::query()
+            DB::transaction(function () use ($request, $peserta, $kategoriIds, $paketId): void {
+                $kategoriDipilih = Kategori::query()
                     ->whereIn('id', $kategoriIds)
                     ->lockForUpdate()
+                    ->orderBy('nama')
                     ->get();
+
+                $bentrokJadwal = $this->deteksiBentrokJadwal->deteksi($kategoriDipilih);
+
+                if ($bentrokJadwal !== [] && ! $request->boolean('konfirmasi_bentrok')) {
+                    $request->session()->flash('bentrok_jadwal', $bentrokJadwal);
+
+                    throw ValidationException::withMessages([
+                        'jadwal' => 'Terdapat jadwal kategori lomba yang bentrok. Centang konfirmasi jika tetap ingin melanjutkan.',
+                    ]);
+                }
 
                 $sudahTerdaftar = DB::table('pendaftaran')
                     ->where('peserta_id', $peserta->id)
@@ -190,6 +222,31 @@ class PendaftaranController extends Controller
         return redirect()
             ->route('beranda')
             ->with('success', 'Kategori lomba dan paket berhasil dipilih.');
+    }
+
+    private function resolvePaketId(string $paketKode): ?int
+    {
+        $query = DB::table('paket');
+
+        if (Schema::hasColumn('paket', 'kode')) {
+            $id = $query->where('kode', $paketKode)->value('id');
+
+            return $id !== null ? (int) $id : null;
+        }
+
+        $namaFallback = match ($paketKode) {
+            'mandiri' => 'Paket Mandiri',
+            'juara' => 'Paket Juara (2 Kategori)',
+            'lengkap' => 'Paket Lengkap (3 Kategori)',
+            default => $paketKode,
+        };
+
+        $id = DB::table('paket')
+            ->where('nama', $namaFallback)
+            ->orWhere('nama', $paketKode)
+            ->value('id');
+
+        return $id !== null ? (int) $id : null;
     }
 
     private function isDuplicateKeyException(QueryException $exception): bool
