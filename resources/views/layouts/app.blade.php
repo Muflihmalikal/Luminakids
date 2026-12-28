@@ -13,6 +13,8 @@
         @include('partials.navbar')
     @endif
 
+    @yield('navbar-peserta')
+
     <main class="container flex-grow-1 py-4 py-md-5">
         @if (session('status'))
             <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
