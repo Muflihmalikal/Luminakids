@@ -4,10 +4,10 @@
 @section('tanpa-navbar', true)
 
 @section('navbar-peserta')
-    <nav class="navbar bg-white border-bottom py-3">
-        <div class="container-fluid px-4 px-md-5 d-flex align-items-center justify-content-between">
+    <nav class="navbar bg-white border-bottom py-2">
+        <div class="container-fluid px-2 px-md-3 d-flex align-items-center justify-content-between">
             <a class="navbar-brand d-flex align-items-center m-0 p-0" href="{{ route('peserta.dashboard') }}">
-                <img src="{{ asset('images/logo.png') }}" alt="Lumina Kids" height="32">
+                <img src="{{ asset('images/logo.png') }}" alt="Lumina Kids" height="48">
             </a>
 
             <div class="d-flex align-items-center gap-3">
