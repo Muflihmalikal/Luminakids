@@ -66,7 +66,6 @@
                 body,
             });
 
-            // Ditolak CekSesiUjian (berakhir, jadwal tutup, atau browser lain) atau login habis
             if ([401, 403, 409, 410, 419].includes(res.status)) {
                 berhenti = true;
                 const data = await res.json().catch(() => ({}));
@@ -76,7 +75,6 @@
             }
             if (!res.ok) throw new Error(res.status);
 
-            // Jangan tandai aman kalau jawaban sudah berubah lagi saat dikirim
             if (body === JSON.stringify({ jawaban: nilai(el), ragu_ragu: el.dataset.ragu === '1' })) {
                 belumTersimpan.delete(el);
             }
@@ -86,7 +84,6 @@
         }
     }
 
-    // Dikirim berurutan supaya jawaban lama tidak menimpa jawaban baru
     function simpan(el) {
         belumTersimpan.add(el);
         status.textContent = 'Menyimpan...';
@@ -101,7 +98,6 @@
         simpan(el);
     });
 
-    // Esai: simpan sesaat setelah peserta berhenti mengetik
     akar.addEventListener('input', (e) => {
         if (e.target.tagName !== 'TEXTAREA') return;
         const el = e.target.closest('.soal');
@@ -130,6 +126,43 @@
     window.addEventListener('online', () => belumTersimpan.forEach((el) => {
         antrean = antrean.then(() => kirim(el));
     }));
+
+    function tuntaskan() {
+        belumTersimpan.forEach((el) => {
+            clearTimeout(jeda.get(el));
+            antrean = antrean.then(() => kirim(el));
+        });
+        return antrean;
+    }
+
+    const dialog = document.getElementById('konfirmasi');
+    const form = document.getElementById('form-selesai');
+
+    document.getElementById('selesai').addEventListener('click', () => {
+        const angka = (id) => document.getElementById(id).textContent;
+        document.getElementById('ringkasan').textContent =
+            `Dijawab: ${angka('jml-dijawab')}, ragu-ragu: ${angka('jml-ragu')}, belum dijawab: ${angka('jml-belum')}.`;
+        document.getElementById('gagal-kumpul').hidden = true;
+        dialog.showModal();
+    });
+    document.getElementById('batal').addEventListener('click', () => dialog.close());
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        await tuntaskan();
+
+        if (belumTersimpan.size && !berhenti) {
+            document.getElementById('gagal-kumpul').hidden = false;
+            return;
+        }
+        berhenti = true;
+        form.submit();
+    });
+
+    // Waktu habis: simpan dulu 3 detik sebelumnya, server yang menutup sesi
+    const sisa = Number(document.getElementById('panel-sesi-ujian').dataset.sisaDetik);
+    setTimeout(tuntaskan, Math.max(0, sisa - 3) * 1000);
+    setTimeout(() => { berhenti = true; }, sisa * 1000);
 
     window.addEventListener('beforeunload', (e) => {
         if (belumTersimpan.size && !berhenti) e.preventDefault();

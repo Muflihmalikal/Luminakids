@@ -218,11 +218,13 @@ class SesiUjianService
             $waktuSelesai = $sekarang;
         }
 
+        $adaEsai = $sesi->pendaftaran?->kategori?->soal()->where('tipe', 'esai')->exists();
+
         $berubah = SesiUjian::query()
             ->whereKey($sesi->id)
             ->where('status', SesiUjian::STATUS_SEDANG_MENGERJAKAN)
             ->update([
-                'status' => SesiUjian::STATUS_SELESAI,
+                'status' => $adaEsai ? SesiUjian::STATUS_MENUNGGU_PENILAIAN : SesiUjian::STATUS_SELESAI,
                 'selesai' => $waktuSelesai,
                 'sesi_aktif_peserta_id' => null,
                 'token_sesi_hash' => null,

@@ -82,6 +82,12 @@ Route::middleware(['auth', CekPeran::class . ':' . Peran::Peserta->value])
             ->whereNumber('soal')
             ->middleware([CekSesiUjian::class, 'throttle:120,1,jawaban'])
             ->name('jawaban');
+
+        Route::post('/{pendaftaran}/kerjakan/{sesi}/selesai', [UjianController::class, 'selesai'])
+            ->whereNumber('pendaftaran')
+            ->whereNumber('sesi')
+            ->middleware(CekSesiUjian::class)
+            ->name('selesai');
     });
 
 Route::middleware(['auth', CekPeran::class . ':' . Peran::Admin->value])

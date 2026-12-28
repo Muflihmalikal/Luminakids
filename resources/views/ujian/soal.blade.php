@@ -116,6 +116,19 @@
         </aside>
     </div>
 
+    <dialog id="konfirmasi" class="border-0 rounded-4 p-4 shadow" style="max-width: 26rem" aria-labelledby="judul-konfirmasi">
+        <h2 class="h5" id="judul-konfirmasi">Kumpulkan jawaban?</h2>
+        <p id="ringkasan" class="mb-2"></p>
+        <p class="text-secondary small">Setelah dikumpulkan, jawaban tidak bisa diubah lagi.</p>
+        <p id="gagal-kumpul" class="text-danger small" role="alert" hidden>Masih ada jawaban yang belum tersimpan. Periksa internet, lalu coba lagi.</p>
+        <form method="POST" id="form-selesai" class="d-flex justify-content-end gap-2"
+              action="{{ route('ujian.selesai', ['pendaftaran' => $pendaftaran, 'sesi' => $sesi]) }}">
+            @csrf
+            <button type="button" class="btn btn-masuk" id="batal">Periksa lagi</button>
+            <button type="submit" class="btn btn-primary">Ya, kumpulkan</button>
+        </form>
+    </dialog>
+
     <div class="text-center">
         @if ($infoWaktu['batas_selesai_label'])
             @php

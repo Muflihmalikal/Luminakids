@@ -82,4 +82,26 @@ class JawabanTest extends TestCase
             ->assertOk()
             ->assertViewHas('daftarSoal', fn ($d) => ! array_key_exists('benar', $d->first()->opsi->first()->getAttributes()));
     }
+
+    public function test_peserta_mengumpulkan_lalu_tidak_bisa_mengubah(): void
+    {
+        [$user, $daftar, $sesi, , $opsi, $url] = $this->siapkan();
+
+        $this->actingAs($user)->post(route('ujian.selesai', [$daftar, $sesi]))
+            ->assertRedirect(route('ujian.persiapan', $daftar));
+
+        $this->assertSame(SesiUjian::STATUS_SELESAI, $sesi->fresh()->status);
+        $this->actingAs($user)->putJson($url, ['jawaban' => [$opsi->id], 'ragu_ragu' => false])->assertStatus(410);
+    }
+
+    public function test_terkumpul_otomatis_saat_waktu_habis(): void
+    {
+        [, , $sesi] = $this->siapkan();
+        $this->travel(61)->minutes();
+
+        $this->artisan('ujian:tutup-kedaluwarsa')->assertSuccessful();
+
+        $this->assertSame(SesiUjian::STATUS_SELESAI, $sesi->fresh()->status);
+        $this->assertNotNull($sesi->fresh()->selesai);
+    }
 }
