@@ -10,6 +10,7 @@ use App\Models\SesiUjian;
 use App\Models\Soal;
 use App\Services\Ujian\SesiUjianService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 class UjianController extends Controller
@@ -38,6 +39,13 @@ class UjianController extends Controller
             'status' => 'aktif',
             ...$this->sesiService->infoWaktu($sesi),
         ]);
+    }
+
+    public function selesai(Pendaftaran $pendaftaran, SesiUjian $sesi): RedirectResponse
+    {
+        $this->sesiService->tutupOtomatis($sesi);
+
+        return redirect()->route('ujian.persiapan', $pendaftaran);
     }
 
     public function simpan(SimpanJawabanRequest $request, Pendaftaran $pendaftaran, SesiUjian $sesi, Soal $soal): JsonResponse
