@@ -8,7 +8,7 @@ class Soal extends Model
 {
     protected $table = 'soal';
 
-    protected $fillable = ['kategori_id', 'tipe', 'isi', 'poin', 'rubrik'];
+    protected $fillable = ['kategori_id', 'tipe', 'isi', 'poin', 'rubrik', 'gambar'];
 
     protected function casts(): array
     {
