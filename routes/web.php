@@ -3,6 +3,7 @@
 use App\Enums\Peran;
 use App\Models\Kategori;
 use App\Http\Controllers\Admin\KategoriController;
+use App\Http\Controllers\Admin\SoalController;
 use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
@@ -79,6 +80,7 @@ Route::middleware(['auth', CekPeran::class . ':' . Peran::Peserta->value])
             ->middleware([CekSesiUjian::class, 'throttle:60,1'])
             ->name('waktu');
 
+        // Prefix "jawaban" supaya hitungan throttle tidak tercampur dengan route lain
         Route::put('/{pendaftaran}/kerjakan/{sesi}/jawaban/{soal}', [UjianController::class, 'simpan'])
             ->whereNumber('pendaftaran')
             ->whereNumber('sesi')
@@ -112,4 +114,11 @@ Route::middleware(['auth', CekPeran::class . ':' . Peran::Admin->value])
             ->whereNumber('sesi')
             ->whereNumber('soal')
             ->name('koreksi.simpan');
+    });
+
+Route::middleware(['auth', CekPeran::class . ':' . Peran::Admin->value . ',pembuat_soal'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+        Route::resource('soal', SoalController::class)->except('show')->parameters(['soal' => 'soal']);
     });

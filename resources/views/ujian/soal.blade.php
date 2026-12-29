@@ -64,7 +64,10 @@
                             <span class="badge bg-{{ $warna }}-subtle text-{{ $warna }}-emphasis">Soal {{ $loop->iteration }} &bull; {{ $namaTipe }}</span>
                             <small class="text-secondary">{{ $petunjuk }}</small>
                         </div>
-                        <p class="soal-teks">{{ $soal->isi }}</p>
+                        <div class="soal-teks rumus">{!! \App\Support\HtmlSoal::bersih($soal->isi) !!}</div>
+                        @if ($soal->gambar)
+                            <img src="{{ asset('storage/'.$soal->gambar) }}" alt="Gambar untuk soal {{ $loop->iteration }}" class="img-fluid rounded mb-3">
+                        @endif
 
                         @if ($tipe === 'esai')
                             <textarea class="form-control" rows="5" maxlength="10000" aria-label="Jawabanmu">{{ $j?->isi }}</textarea>
@@ -73,7 +76,7 @@
                                 <label class="opsi-jawaban mb-2">
                                     <input type="{{ $tipe === 'pg' ? 'radio' : 'checkbox' }}" class="form-check-input"
                                            name="soal-{{ $soal->id }}" value="{{ $opsi->id }}" @checked(in_array($opsi->id, $dipilih))>
-                                    <span>{{ chr(65 + $loop->index) }}. {{ $opsi->isi }}</span>
+                                    <span class="rumus">{{ chr(65 + $loop->index) }}. {{ $opsi->isi }}</span>
                                 </label>
                             @endforeach
                         @endif
@@ -149,6 +152,7 @@
     
     </div>
 </div>
+    @include('partials.rumus')
 @endsection
 
 @push('scripts')
