@@ -784,12 +784,11 @@
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', () => {
-    // Modal Ubah Kategori
     const modalEdit = document.getElementById('modalEditKategori');
     if (modalEdit) {
         modalEdit.addEventListener('show.bs.modal', (event) => {
             const btn = event.relatedTarget;
-            if (!btn) return; // Biarkan input & tanda error saat dibuka ulang akibat validasi gagal
+            if (!btn) return;
 
             modalEdit.querySelectorAll('.is-invalid').forEach((el) => el.classList.remove('is-invalid'));
 
@@ -808,7 +807,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Modal Konfirmasi Aktifkan / Nonaktifkan
     const modalToggle = document.getElementById('modalToggleKategori');
     if (modalToggle) {
         modalToggle.addEventListener('show.bs.modal', (event) => {
@@ -846,7 +844,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Status memuat (loading) pada submit formulir
     document.querySelectorAll('.form-with-loading').forEach((form) => {
         form.addEventListener('submit', () => {
             const submitBtn = form.querySelector('button[type="submit"]');
@@ -860,7 +857,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Buka ulang modal otomatis bila validasi server gagal
     @if ($isCreateError)
         bootstrap.Modal.getOrCreateInstance(document.getElementById('modalTambahKategori')).show();
     @elseif ($isEditError)

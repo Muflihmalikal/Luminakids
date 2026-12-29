@@ -79,7 +79,6 @@ Route::middleware(['auth', CekPeran::class . ':' . Peran::Peserta->value])
             ->middleware([CekSesiUjian::class, 'throttle:60,1'])
             ->name('waktu');
 
-        // Prefix "jawaban" supaya hitungan throttle tidak tercampur dengan route lain
         Route::put('/{pendaftaran}/kerjakan/{sesi}/jawaban/{soal}', [UjianController::class, 'simpan'])
             ->whereNumber('pendaftaran')
             ->whereNumber('sesi')
