@@ -4,11 +4,14 @@ namespace App\Http\Controllers\Monitoring;
 
 use App\Enums\StatusPembayaran;
 use App\Http\Controllers\Controller;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
 
 class DashboardController extends Controller
 {
@@ -164,23 +167,8 @@ class DashboardController extends Controller
         $dasar = fn () => $this->sesi()
             ->when($kategoriId, fn (Builder $q) => $q->where('k.id', $kategoriId));
 
-        $ranking = $dasar()
-            ->where('s.status', 'selesai')
-            ->whereNotNull('s.skor_akhir')
-            ->get(['u.name', 'p.sekolah', 'k.nama as kategori', 's.mulai', 's.selesai', 's.skor_akhir'])
-            ->map(function ($s) {
-                $s->nilai = (float) $s->skor_akhir;
-                $s->detik = $s->selesai ? strtotime($s->selesai) - strtotime($s->mulai) : PHP_INT_MAX;
-
-                return $s;
-            })
-            ->sortBy([['nilai', 'desc'], ['detik', 'asc']])
-            ->values()
-            ->each(fn ($s, $i) => $s->peringkat = $i + 1);
-
-        $hasil = $cari === ''
-            ? $ranking
-            : $ranking->filter(fn ($s) => mb_stripos($s->name.' '.$s->sekolah, $cari) !== false)->values();
+        $ranking = $this->ranking($kategoriId);
+        $hasil = $this->saring($ranking, $cari);
 
         $halaman = LengthAwarePaginator::resolveCurrentPage();
 
@@ -212,5 +200,73 @@ class DashboardController extends Controller
     {
         return DB::table('jawaban')->selectRaw('count(*)')
             ->whereColumn('sesi_id', 's.id')->whereNotNull('isi')->where('isi', '!=', '');
+    }
+
+    public function ekspor(Request $request): Response
+    {
+        $filter = $request->validate([
+            'format' => ['required', 'in:pdf,excel'],
+            'kategori' => ['nullable', 'integer', 'min:1'],
+            'cari' => ['nullable', 'string', 'max:100'],
+        ]);
+
+        $kategoriId = (int) ($filter['kategori'] ?? 0);
+        $peserta = $this->saring($this->ranking($kategoriId), trim($filter['cari'] ?? ''));
+        $namaFile = 'rekap-nilai-'.now()->format('Ymd-His');
+
+        if ($filter['format'] === 'pdf') {
+            return Pdf::loadView('pdf.rekap', [
+                'peserta' => $peserta,
+                'namaKategori' => $kategoriId
+                    ? DB::table('kategori')->where('id', $kategoriId)->value('nama')
+                    : null,
+            ])->setPaper('a4', 'landscape')->download($namaFile.'.pdf');
+        }
+
+        $aman = fn (?string $teks) => preg_match('/^\s*[=+\-@]/', (string) $teks) ? "'".$teks : (string) $teks;
+
+        return response()->streamDownload(function () use ($peserta, $aman) {
+            $file = fopen('php://output', 'w');
+            fwrite($file, "\xEF\xBB\xBF");
+            fputcsv($file, ['Peringkat', 'Nama', 'Sekolah', 'Kategori', 'Waktu (detik)', 'Skor'], ';', '"', '');
+
+            foreach ($peserta as $s) {
+                fputcsv($file, [
+                    $s->peringkat,
+                    $aman($s->name),
+                    $aman($s->sekolah),
+                    $aman($s->kategori),
+                    $s->selesai ? $s->detik : '-',
+                    number_format($s->nilai, 2, ',', ''),
+                ], ';', '"', '');
+            }
+
+            fclose($file);
+        }, $namaFile.'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    private function ranking(int $kategoriId): Collection
+    {
+        return $this->sesi()
+            ->when($kategoriId, fn (Builder $q) => $q->where('k.id', $kategoriId))
+            ->where('s.status', 'selesai')
+            ->whereNotNull('s.skor_akhir')
+            ->get(['u.name', 'p.sekolah', 'k.nama as kategori', 's.mulai', 's.selesai', 's.skor_akhir'])
+            ->map(function ($s) {
+                $s->nilai = (float) $s->skor_akhir;
+                $s->detik = $s->selesai ? strtotime($s->selesai) - strtotime($s->mulai) : PHP_INT_MAX;
+
+                return $s;
+            })
+            ->sortBy([['nilai', 'desc'], ['detik', 'asc']])
+            ->values()
+            ->each(fn ($s, $i) => $s->peringkat = $i + 1);
+    }
+
+    private function saring(Collection $ranking, string $cari): Collection
+    {
+        return $cari === ''
+            ? $ranking
+            : $ranking->filter(fn ($s) => mb_stripos($s->name.' '.$s->sekolah, $cari) !== false)->values();
     }
 }
