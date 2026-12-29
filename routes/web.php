@@ -15,6 +15,8 @@ use App\Http\Controllers\Peserta\PendaftaranController;
 use App\Http\Controllers\Peserta\DashboardController;
 use App\Http\Controllers\Peserta\SkorController;
 use App\Http\Controllers\Publik\KategoriController as PublikKategoriController;
+use App\Http\Controllers\Monitoring\DashboardController as MonitoringDashboardController;
+use App\Http\Controllers\Monitoring\HargaPaketController;
 use App\Http\Middleware\CekPeran;
 use App\Http\Middleware\CekSesiUjian;
 use Illuminate\Support\Facades\Route;
@@ -58,8 +60,10 @@ Route::middleware('auth')->group(function () {
 });
 Route::middleware(['auth', CekPeran::class . ':' . Peran::Peserta->value])
     ->get('/peserta/skor/{pendaftaran}', [SkorController::class, 'unduh'])
+    ->whereNumber('pendaftaran')
+    ->middleware('throttle:10,1,skor')
     ->name('peserta.skor.unduh');
-
+    
 Route::middleware(['auth', CekPeran::class . ':' . Peran::Peserta->value])
     ->prefix('ujian')
     ->name('ujian.')
@@ -124,4 +128,21 @@ Route::middleware(['auth', CekPeran::class . ':' . Peran::Admin->value . ',pembu
     ->name('admin.')
     ->group(function () {
         Route::resource('soal', SoalController::class)->except('show')->parameters(['soal' => 'soal']);
+    });
+Route::middleware(['auth', CekPeran::class . ':' . Peran::Stakeholder->value])
+    ->prefix('monitoring')
+    ->name('monitoring.')
+    ->group(function () {
+        Route::get('/', [MonitoringDashboardController::class, 'index'])->name('dashboard');
+        Route::get('/pantauan', [MonitoringDashboardController::class, 'pantauan'])->name('pantauan');
+        Route::get('/rekap', [MonitoringDashboardController::class, 'rekap'])->name('rekap');
+
+        Route::get('/harga-paket', [HargaPaketController::class, 'index'])->name('harga-paket');
+        Route::put('/kategori/{kategori}/harga', [HargaPaketController::class, 'updateHarga'])
+            ->whereNumber('kategori')
+            ->name('kategori.harga');
+        Route::post('/paket', [HargaPaketController::class, 'simpanPaket'])->name('paket.store');
+        Route::put('/paket/{paket}', [HargaPaketController::class, 'simpanPaket'])
+            ->whereNumber('paket')
+            ->name('paket.update');
     });

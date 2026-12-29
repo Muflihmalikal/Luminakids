@@ -11,6 +11,7 @@ use App\Models\Soal;
 use App\Services\Ujian\SesiUjianService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class UjianController extends Controller
@@ -58,10 +59,28 @@ class UjianController extends Controller
             $isi = $isi ? json_encode(array_map('intval', array_values($isi))) : null;
         }
 
-        Jawaban::updateOrCreate(
-            ['sesi_id' => $sesi->id, 'soal_id' => $soal->id],
-            ['isi' => $isi, 'ragu_ragu' => $request->boolean('ragu_ragu')]
-        );
+        $tersimpan = DB::transaction(function () use ($request, $sesi, $soal, $isi) {
+            $terkunci = SesiUjian::query()->whereKey($sesi->id)->lockForUpdate()->firstOrFail();
+
+            if (! $terkunci->sedangBerjalan() || $this->sesiService->apakahKedaluwarsa($terkunci)) {
+                return false;
+            }
+
+            Jawaban::updateOrCreate(
+                ['sesi_id' => $terkunci->id, 'soal_id' => $soal->id],
+                ['isi' => $isi, 'ragu_ragu' => $request->boolean('ragu_ragu')]
+            );
+
+            return true;
+        });
+
+        if (! $tersimpan) {
+            return response()->json([
+                'status' => 'berakhir',
+                'pesan' => 'Sesi ujian ini sudah berakhir atau tidak lagi aktif.',
+                'redirect' => route('ujian.persiapan', $pendaftaran),
+            ], 410);
+        }
 
         return response()->json(['tersimpan' => true]);
     }
