@@ -172,7 +172,11 @@
                                             @endif
                                         </td>
                                         <td class="text-end">
-                                            @if ($lunasRow)
+                                            @if ($bisaUnduh->contains($pendaftaran->id))
+                                                <a href="{{ route('peserta.skor.unduh', $pendaftaran->id) }}" class="btn btn-success btn-sm">
+                                                    <i class="bi bi-file-earmark-pdf"></i> Unduh Skor (PDF)
+                                                </a>
+                                            @elseif ($lunasRow)
                                                 <a href="{{ route('ujian.persiapan', $pendaftaran->id) }}" class="btn btn-primary btn-sm">
                                                     Persiapan Ujian
                                                 </a>
