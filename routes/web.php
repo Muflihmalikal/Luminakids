@@ -4,19 +4,20 @@ use App\Enums\Peran;
 use App\Models\Kategori;
 use App\Http\Controllers\Admin\KategoriController;
 use App\Http\Controllers\Admin\SoalController;
+use App\Http\Controllers\Admin\KoreksiController;
 use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Ujian\PersiapanController;
-use App\Http\Controllers\Publik\KategoriController as PublikKategoriController;
 use App\Http\Controllers\Ujian\UjianController;
 use App\Http\Controllers\Peserta\PendaftaranController;
+use App\Http\Controllers\Peserta\DashboardController;
+use App\Http\Controllers\Peserta\SkorController;
+use App\Http\Controllers\Publik\KategoriController as PublikKategoriController;
 use App\Http\Middleware\CekPeran;
 use App\Http\Middleware\CekSesiUjian;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Peserta\DashboardController;
-use App\Http\Controllers\Admin\KoreksiController;
 
 Route::get('/', function () {
     return view('publik.beranda', [
@@ -55,6 +56,9 @@ Route::middleware('auth')->group(function () {
         ->middleware('throttle:6,1')
         ->name('verification.send');
 });
+Route::middleware(['auth', CekPeran::class . ':' . Peran::Peserta->value])
+    ->get('/peserta/skor/{pendaftaran}', [SkorController::class, 'unduh'])
+    ->name('peserta.skor.unduh');
 
 Route::middleware(['auth', CekPeran::class . ':' . Peran::Peserta->value])
     ->prefix('ujian')
@@ -80,7 +84,6 @@ Route::middleware(['auth', CekPeran::class . ':' . Peran::Peserta->value])
             ->middleware([CekSesiUjian::class, 'throttle:60,1'])
             ->name('waktu');
 
-        // Prefix "jawaban" supaya hitungan throttle tidak tercampur dengan route lain
         Route::put('/{pendaftaran}/kerjakan/{sesi}/jawaban/{soal}', [UjianController::class, 'simpan'])
             ->whereNumber('pendaftaran')
             ->whereNumber('sesi')
