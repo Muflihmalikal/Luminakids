@@ -35,7 +35,7 @@ class SkorPdfService
                     $kunci = $soal->opsi->where('benar', true)->pluck('id')->sort()->values()->all();
                     $skor = $kunci && $dipilih === $kunci ? (float) $soal->poin : 0.0;
                 }
-
+                $skor = $j?->skor !== null ? (float) $j->skor : $skor;
                 return [
                     'tipe' => ['pg' => 'Pilihan Ganda', 'pg_kompleks' => 'PG Kompleks', 'esai' => 'Esai'][$tipe],
                     'skor' => $skor,
