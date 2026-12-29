@@ -16,6 +16,7 @@ use App\Http\Middleware\CekPeran;
 use App\Http\Middleware\CekSesiUjian;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Peserta\DashboardController;
+use App\Http\Controllers\Admin\KoreksiController;
 
 Route::get('/', function () {
     return view('publik.beranda', [
@@ -104,6 +105,15 @@ Route::middleware(['auth', CekPeran::class . ':' . Peran::Admin->value])
         Route::post('/kategori', [KategoriController::class, 'store'])->name('kategori.store');
         Route::put('/kategori/{kategori}', [KategoriController::class, 'update'])->name('kategori.update');
         Route::patch('/kategori/{kategori}/toggle-aktif', [KategoriController::class, 'toggleAktif'])->name('kategori.toggle-aktif');
+
+        Route::get('/koreksi', [KoreksiController::class, 'index'])->name('koreksi.index');
+        Route::get('/koreksi/{sesi}', [KoreksiController::class, 'show'])
+            ->whereNumber('sesi')
+            ->name('koreksi.show');
+        Route::put('/koreksi/{sesi}/soal/{soal}', [KoreksiController::class, 'simpan'])
+            ->whereNumber('sesi')
+            ->whereNumber('soal')
+            ->name('koreksi.simpan');
     });
 
 Route::middleware(['auth', CekPeran::class . ':' . Peran::Admin->value . ',pembuat_soal'])
