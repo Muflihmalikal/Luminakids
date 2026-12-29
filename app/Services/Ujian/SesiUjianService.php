@@ -16,7 +16,7 @@ use Illuminate\Support\Str;
 
 class SesiUjianService
 {
-    public function __construct(private readonly TokenService $tokenService)
+    public function __construct(private readonly TokenService $tokenService, private readonly PenilaianService $penilaianService)
     {
     }
 
@@ -232,6 +232,7 @@ class SesiUjianService
 
         if ($berubah > 0) {
             $sesi->refresh();
+            $this->penilaianService->nilaiSesi($sesi);
         }
 
         return $berubah > 0;
