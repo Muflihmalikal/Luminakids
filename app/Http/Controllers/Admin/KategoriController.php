@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\KategoriRequest;
 use App\Models\Invoice;
 use App\Models\Kategori;
+use App\Models\SesiUjian;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -102,6 +103,11 @@ class KategoriController extends Controller
     {
         $data = $request->validated();
         $data['jumlah_soal'] = $data['jumlah_soal'] ?? 0;
+        $data['hasil_dipublikasikan'] = $request->boolean('hasil_dipublikasikan');
+
+        if ($data['hasil_dipublikasikan'] && ! $kategori->hasil_dipublikasikan && $this->adaEsaiBelumDinilai($kategori)) {
+            return back()->withInput()->with('error', 'Hasil belum bisa dipublikasikan: masih ada esai yang belum dinilai.');
+        }
 
         $kategori->update($data);
 
@@ -125,5 +131,13 @@ class KategoriController extends Controller
             'sukses',
             "Kategori \"{$kategori->nama}\" (Kelas {$kategori->kelas}) berhasil dinonaktifkan. Data soal dan pendaftaran lama tetap aman."
         );
+    }
+
+    private function adaEsaiBelumDinilai(Kategori $kategori): bool
+    {
+        return SesiUjian::query()
+            ->where('status', SesiUjian::STATUS_MENUNGGU_PENILAIAN)
+            ->whereHas('pendaftaran', fn ($q) => $q->where('kategori_id', $kategori->id))
+            ->exists();
     }
 }
