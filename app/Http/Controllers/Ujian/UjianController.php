@@ -11,6 +11,7 @@ use App\Models\Soal;
 use App\Services\Ujian\SesiUjianService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
@@ -28,10 +29,24 @@ class UjianController extends Controller
             'pendaftaran' => $pendaftaran,
             'kategori' => $pendaftaran->kategori,
             'sesi' => $sesi,
-            'daftarSoal' => $pendaftaran->kategori->soal()->with('opsi:id,soal_id,isi')->orderBy('id')->get(),
+            'daftarSoal' => $this->soalTeracak($pendaftaran, $sesi),
             'jawaban' => Jawaban::where('sesi_id', $sesi->id)->get()->keyBy('soal_id'),
             'infoWaktu' => $this->sesiService->infoWaktu($sesi),
         ]);
+    }
+    
+    private function soalTeracak(Pendaftaran $pendaftaran, SesiUjian $sesi): Collection
+    {
+        $acak = fn (string $kunci) => hash_hmac('sha256', "{$sesi->id}:{$kunci}", (string) config('app.key'));
+
+        return $pendaftaran->kategori->soal()->with('opsi:id,soal_id,isi')->get()
+            ->sortBy(fn (Soal $soal) => $acak("soal-{$soal->id}"))
+            ->each(fn (Soal $soal) => $soal->setRelation(
+                'opsi',
+                $soal->opsi->sortBy(fn ($opsi) => $acak("opsi-{$opsi->id}"))->values()
+            ))
+            ->values()
+            ->toBase();
     }
 
     public function waktu(Pendaftaran $pendaftaran, SesiUjian $sesi): JsonResponse
