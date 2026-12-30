@@ -4,6 +4,13 @@
 @section('heading', 'Rekap Nilai & Peringkat')
 @section('subheading', 'Hasil akhir dan peringkat peserta')
 
+@section('actions')
+    @foreach (['excel' => ['Excel', 'btn-light border'], 'pdf' => ['PDF', 'btn-primary']] as $format => [$teks, $kelas])
+        <a href="{{ route('monitoring.ekspor', array_filter(['format' => $format, 'kategori' => $kategoriId, 'cari' => $cari])) }}"
+           class="btn btn-sm {{ $kelas }}">{{ $teks }}</a>
+    @endforeach
+@endsection
+
 @section('content')
 @php
     $angka = fn ($n) => number_format($n, 1, ',', '.');
@@ -66,7 +73,7 @@
             <table class="table align-middle">
                 <thead class="table-light">
                     <tr>
-                        <th>Peringkat</th><th>Peserta &amp; Sekolah</th><th>Kategori Lomba</th>
+                        <th>Peringkat</th><th>Peserta & Sekolah</th><th>Kategori Lomba</th>
                         <th>Waktu Selesai</th><th>Keterangan</th><th class="text-end">Skor Akhir</th>
                     </tr>
                 </thead>
