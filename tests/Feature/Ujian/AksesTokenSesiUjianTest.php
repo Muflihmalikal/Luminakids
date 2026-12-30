@@ -296,7 +296,7 @@ class AksesTokenSesiUjianTest extends TestCase
                 'sesi' => $sesi,
             ]))
             ->assertOk()
-            ->assertSee('Sesi Ujian Aktif');
+            ->assertSee('Pengerjaan Ujian');
     }
 
     public function test_peserta_lain_dan_belum_lunas_ditolak_403_saat_post_mulai(): void
