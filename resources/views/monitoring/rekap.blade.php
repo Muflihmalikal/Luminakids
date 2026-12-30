@@ -73,7 +73,7 @@
             <table class="table align-middle">
                 <thead class="table-light">
                     <tr>
-                        <th>Peringkat</th><th>Peserta &amp; Sekolah</th><th>Kategori Lomba</th>
+                        <th>Peringkat</th><th>Peserta & Sekolah</th><th>Kategori Lomba</th>
                         <th>Waktu Selesai</th><th>Keterangan</th><th class="text-end">Skor Akhir</th>
                     </tr>
                 </thead>

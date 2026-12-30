@@ -65,42 +65,42 @@ Route::middleware(['auth', CekPeran::class.':'.Peran::Peserta->value])
     ->name('peserta.skor.unduh');
 
 Route::middleware(['auth', CekPeran::class.':'.Peran::Peserta->value])
-        ->prefix('ujian')
-        ->name('ujian.')
-        ->group(function () {
-            Route::get('/{pendaftaran}/persiapan', [PersiapanController::class, 'show'])
-                ->whereNumber('pendaftaran')
-                ->name('persiapan');
+    ->prefix('ujian')
+    ->name('ujian.')
+    ->group(function () {
+        Route::get('/{pendaftaran}/persiapan', [PersiapanController::class, 'show'])
+            ->whereNumber('pendaftaran')
+            ->name('persiapan');
 
-            Route::post('/{pendaftaran}/mulai', [PersiapanController::class, 'mulai'])
-                ->whereNumber('pendaftaran')
-                ->middleware('throttle:10,1')
-                ->name('mulai');
+        Route::post('/{pendaftaran}/mulai', [PersiapanController::class, 'mulai'])
+            ->whereNumber('pendaftaran')
+            ->middleware('throttle:10,1')
+            ->name('mulai');
 
-            Route::get('/{pendaftaran}/kerjakan/{sesi}', [UjianController::class, 'show'])
-                ->whereNumber('pendaftaran')
-                ->whereNumber('sesi')
-                ->middleware(CekSesiUjian::class)
-                ->name('kerjakan');
-            Route::get('/{pendaftaran}/kerjakan/{sesi}/waktu', [UjianController::class, 'waktu'])
-                ->whereNumber('pendaftaran')
-                ->whereNumber('sesi')
-                ->middleware([CekSesiUjian::class, 'throttle:60,1'])
-                ->name('waktu');
+        Route::get('/{pendaftaran}/kerjakan/{sesi}', [UjianController::class, 'show'])
+            ->whereNumber('pendaftaran')
+            ->whereNumber('sesi')
+            ->middleware(CekSesiUjian::class)
+            ->name('kerjakan');
+        Route::get('/{pendaftaran}/kerjakan/{sesi}/waktu', [UjianController::class, 'waktu'])
+            ->whereNumber('pendaftaran')
+            ->whereNumber('sesi')
+            ->middleware([CekSesiUjian::class, 'throttle:60,1'])
+            ->name('waktu');
 
-            Route::put('/{pendaftaran}/kerjakan/{sesi}/jawaban/{soal}', [UjianController::class, 'simpan'])
-                ->whereNumber('pendaftaran')
-                ->whereNumber('sesi')
-                ->whereNumber('soal')
-                ->middleware([CekSesiUjian::class, 'throttle:120,1,jawaban'])
-                ->name('jawaban');
+        Route::put('/{pendaftaran}/kerjakan/{sesi}/jawaban/{soal}', [UjianController::class, 'simpan'])
+            ->whereNumber('pendaftaran')
+            ->whereNumber('sesi')
+            ->whereNumber('soal')
+            ->middleware([CekSesiUjian::class, 'throttle:120,1,jawaban'])
+            ->name('jawaban');
 
-            Route::post('/{pendaftaran}/kerjakan/{sesi}/selesai', [UjianController::class, 'selesai'])
-                ->whereNumber('pendaftaran')
-                ->whereNumber('sesi')
-                ->middleware(CekSesiUjian::class)
-                ->name('selesai');
-        });
+        Route::post('/{pendaftaran}/kerjakan/{sesi}/selesai', [UjianController::class, 'selesai'])
+            ->whereNumber('pendaftaran')
+            ->whereNumber('sesi')
+            ->middleware(CekSesiUjian::class)
+            ->name('selesai');
+    });
 
 Route::middleware(['auth', CekPeran::class.':'.Peran::Admin->value])
     ->prefix('admin')
@@ -129,6 +129,7 @@ Route::middleware(['auth', CekPeran::class.':'.Peran::Admin->value.',pembuat_soa
     ->group(function () {
         Route::resource('soal', SoalController::class)->except('show')->parameters(['soal' => 'soal']);
     });
+
 Route::middleware(['auth', CekPeran::class.':'.Peran::Stakeholder->value])
     ->prefix('monitoring')
     ->name('monitoring.')

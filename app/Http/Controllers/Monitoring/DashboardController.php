@@ -187,21 +187,6 @@ class DashboardController extends Controller
         ]);
     }
 
-    private function sesi(): Builder
-    {
-        return DB::table('sesi_ujian as s')
-            ->join('pendaftaran as d', 'd.id', '=', 's.pendaftaran_id')
-            ->join('peserta as p', 'p.id', '=', 'd.peserta_id')
-            ->join('users as u', 'u.id', '=', 'p.user_id')
-            ->join('kategori as k', 'k.id', '=', 'd.kategori_id');
-    }
-
-    private function jumlahDijawab(): Builder
-    {
-        return DB::table('jawaban')->selectRaw('count(*)')
-            ->whereColumn('sesi_id', 's.id')->whereNotNull('isi')->where('isi', '!=', '');
-    }
-
     public function ekspor(Request $request): Response
     {
         $filter = $request->validate([
@@ -243,6 +228,21 @@ class DashboardController extends Controller
 
             fclose($file);
         }, $namaFile.'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    private function sesi(): Builder
+    {
+        return DB::table('sesi_ujian as s')
+            ->join('pendaftaran as d', 'd.id', '=', 's.pendaftaran_id')
+            ->join('peserta as p', 'p.id', '=', 'd.peserta_id')
+            ->join('users as u', 'u.id', '=', 'p.user_id')
+            ->join('kategori as k', 'k.id', '=', 'd.kategori_id');
+    }
+
+    private function jumlahDijawab(): Builder
+    {
+        return DB::table('jawaban')->selectRaw('count(*)')
+            ->whereColumn('sesi_id', 's.id')->whereNotNull('isi')->where('isi', '!=', '');
     }
 
     private function ranking(int $kategoriId): Collection
