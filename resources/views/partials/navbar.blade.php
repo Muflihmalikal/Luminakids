@@ -10,13 +10,15 @@
         </button>
 
         <div class="collapse navbar-collapse" id="menuUtama">
-            <ul class="navbar-nav mx-auto gap-lg-4 menu-tengah">
-                <li class="nav-item"><a class="nav-link" href="{{ route('kategori.index') }}">Kategori Lomba</a></li>
-                <li class="nav-item"><a class="nav-link" href="{{ url('/#alur-pendaftaran') }}">Alur Pendaftaran</a></li>
-                <li class="nav-item"><a class="nav-link" href="{{ url('/#jadwal') }}">Jadwal</a></li>
-            </ul>
+            @unless (request()->routeIs('peserta.invoice.*'))
+                <ul class="navbar-nav mx-auto gap-lg-4 menu-tengah">
+                    <li class="nav-item"><a class="nav-link" href="{{ route('kategori.index') }}">Kategori Lomba</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url('/#alur-pendaftaran') }}">Alur Pendaftaran</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url('/#jadwal') }}">Jadwal</a></li>
+                </ul>
+            @endunless
 
-            <div class="d-flex flex-column flex-lg-row align-items-lg-center gap-2 mt-3 mt-lg-0">
+            <div class="d-flex flex-column flex-lg-row align-items-lg-center gap-2 mt-3 mt-lg-0 ms-auto">
                 @guest
                     <a href="{{ route('register') }}" class="btn btn-primary">
                         <i class="bi bi-person-check" aria-hidden="true"></i> Daftar Lomba

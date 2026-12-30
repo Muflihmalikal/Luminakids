@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Peserta;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Peserta\SimpanPendaftaranRequest;
+use App\Models\Invoice;
 use App\Models\Kategori;
+use App\Services\Pembayaran\InvoiceService;
 use App\Services\Pendaftaran\DeteksiBentrokJadwalService;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
@@ -19,6 +21,7 @@ class PendaftaranController extends Controller
 {
     public function __construct(
         private readonly DeteksiBentrokJadwalService $deteksiBentrokJadwal,
+        private readonly InvoiceService $invoiceService,
     ) {}
 
     public function mulai(Request $request): RedirectResponse
@@ -141,7 +144,7 @@ class PendaftaranController extends Controller
         $paketId = $this->resolvePaketId($paketKode);
 
         try {
-            DB::transaction(function () use ($request, $peserta, $kategoriIds, $paketId): void {
+            DB::transaction(function () use ($request, $peserta, $kategoriIds, $paketId, $paketKode): void {
                 $kategoriDipilih = Kategori::query()
                     ->whereIn('id', $kategoriIds)
                     ->lockForUpdate()
@@ -192,6 +195,9 @@ class PendaftaranController extends Controller
                 ], $kategoriIds);
 
                 DB::table('pendaftaran')->insert($rows);
+
+                $invoice = Invoice::query()->findOrFail($invoiceId);
+                $this->invoiceService->sinkronkanRingkasan($invoice, $kategoriDipilih, $paketKode);
             });
         } catch (ValidationException $exception) {
             $request->session()->put('boleh_buka_paket', true);
