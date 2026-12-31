@@ -72,7 +72,7 @@
                         @if ($tipe === 'esai')
                             <textarea class="form-control" rows="5" maxlength="10000" aria-label="Jawabanmu">{{ $j?->isi }}</textarea>
                         @else
-                            @foreach ($soal->opsi->sortBy('id')->values() as $opsi)
+                            @foreach ($soal->opsi as $opsi)
                                 <label class="opsi-jawaban mb-2">
                                     <input type="{{ $tipe === 'pg' ? 'radio' : 'checkbox' }}" class="form-check-input"
                                            name="soal-{{ $soal->id }}" value="{{ $opsi->id }}" @checked(in_array($opsi->id, $dipilih))>
