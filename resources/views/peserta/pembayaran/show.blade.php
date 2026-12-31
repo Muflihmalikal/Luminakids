@@ -37,23 +37,23 @@
         </div>
     @endif
 
-    <div class="row g-4">
-        @unless ($isLunas)
-            <div class="col-12 col-lg-7">
-                <form method="POST" action="{{ route('peserta.pembayaran.store', $invoice) }}" enctype="multipart/form-data">
+    <div class="row g-4 align-items-start">
+        <div class="col-12 {{ $isLunas ? 'col-lg-12' : 'col-lg-7' }}">
+            @unless ($isLunas)
+                <form id="form-konfirmasi-pembayaran" method="POST" action="{{ route('peserta.pembayaran.store', $invoice) }}" enctype="multipart/form-data">
                     @csrf
 
                     @foreach ($daftarMetode as $kodeMetode => $grup)
-                        <div class="card border-0 shadow-sm rounded-4 mb-3">
-                            <div class="card-body p-4">
+                        <div class="card border-0 shadow-sm rounded-4 mb-2">
+                            <div class="card-body p-3">
                                 <h2 class="h6 mb-1">{{ $grup['label'] }}</h2>
-                                <p class="small text-muted mb-3">{{ $grup['ringkasan'] }}</p>
+                                <p class="small text-muted mb-2">{{ $grup['ringkasan'] }}</p>
 
                                 <div class="row g-2">
                                     @foreach ($grup['kanal'] as $kodeKanal => $kanal)
                                         @php $checked = ($metodeAktif === $kodeMetode && $kanalAktif === $kodeKanal); @endphp
                                         <div class="col-12 col-md-6">
-                                            <label class="border rounded-3 p-3 d-flex align-items-start gap-2 w-100" style="min-height: 44px; cursor: pointer;">
+                                            <label class="border rounded-3 px-3 py-2 d-flex align-items-start gap-2 w-100" style="min-height: 44px; cursor: pointer;">
                                                 <input
                                                     type="radio"
                                                     name="kanal_pembayaran"
@@ -76,65 +76,10 @@
                     @endforeach
 
                     <input type="hidden" id="metode_pembayaran_input" name="metode_pembayaran" value="{{ $metodeAktif }}">
-
-                    <div class="card border-0 shadow-sm rounded-4 mb-3">
-                        <div class="card-body p-4">
-                            <h2 class="h6 mb-1">Konfirmasi Pembayaran Manual</h2>
-                            <p class="small text-muted mb-3">
-                                Setelah transfer, isi catatan dan unggah bukti bayar agar admin bisa memverifikasi.
-                            </p>
-
-                            <label for="catatan_transfer" class="form-label">Catatan pengirim (opsional)</label>
-                            <input
-                                id="catatan_transfer"
-                                name="catatan_transfer"
-                                type="text"
-                                class="form-control mb-3"
-                                value="{{ old('catatan_transfer', $invoice->catatan_transfer) }}"
-                                style="min-height: 44px;"
-                            >
-
-                            <label for="bukti_pembayaran" class="form-label">Unggah bukti bayar (JPG, PNG, PDF)</label>
-                            <input
-                                id="bukti_pembayaran"
-                                name="bukti_pembayaran"
-                                type="file"
-                                class="form-control mb-3"
-                                style="min-height: 44px;"
-                            >
-
-                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-3 border-top">
-                                <small class="text-muted">Status akan tetap Menunggu sampai diverifikasi admin.</small>
-                                <button type="submit" class="btn btn-primary px-4" style="min-height: 44px;">
-                                    Kirim Konfirmasi Pembayaran
-                                </button>
-                            </div>
-                        </div>
-                    </div>
                 </form>
-            </div>
-        @endunless
-
-        <div class="col-12 {{ $isLunas ? '' : 'col-lg-5' }}">
-            @unless ($isLunas)
-                <div class="card border-0 shadow-sm rounded-4 mb-3">
-                    <div class="card-body p-4">
-                        <h2 class="h6 mb-2">Instruksi Pembayaran</h2>
-                        @if ($instruksiAktif)
-                            <p class="mb-1"><strong>Metode:</strong> {{ $instruksiAktif['label'] }}</p>
-                            <p class="mb-1"><strong>Tujuan:</strong> {{ $instruksiAktif['tujuan'] }}</p>
-                            <p class="mb-3"><strong>Nominal:</strong> {{ $nominalFormat }}</p>
-                            <ol class="ps-3 mb-0">
-                                @foreach ($instruksiAktif['instruksi'] as $langkah)
-                                    <li class="mb-1">{{ $langkah }}</li>
-                                @endforeach
-                            </ol>
-                        @endif
-                    </div>
-                </div>
             @endunless
 
-            <div class="card border-0 shadow-sm rounded-4">
+            <div class="card border-0 shadow-sm rounded-4 {{ $isLunas ? '' : 'mt-2' }}">
                 <div class="card-body p-4">
                     <h2 class="h6 mb-2">Akses Ujian & Grup</h2>
                     @if ($isLunas)
@@ -154,6 +99,65 @@
                 </div>
             </div>
         </div>
+
+        @unless ($isLunas)
+            <div class="col-12 col-lg-5">
+                <div class="sticky-lg-top" style="top: 1.25rem; z-index: 10;">
+                    <div class="card border-0 shadow-sm rounded-4 mb-3">
+                        <div class="card-body p-4">
+                            <h2 class="h6 mb-1">Konfirmasi Pembayaran</h2>
+                            <p class="small text-muted mb-3">
+                                Setelah transfer, isi catatan dan unggah bukti bayar agar admin bisa memverifikasi.
+                            </p>
+
+                            <label for="catatan_transfer" class="form-label">Catatan pengirim (opsional)</label>
+                            <input
+                                id="catatan_transfer"
+                                name="catatan_transfer"
+                                form="form-konfirmasi-pembayaran"
+                                type="text"
+                                class="form-control mb-3"
+                                value="{{ old('catatan_transfer', $invoice->catatan_transfer) }}"
+                                style="min-height: 44px;"
+                            >
+
+                            <label for="bukti_pembayaran" class="form-label">Unggah bukti bayar (JPG, PNG, PDF)</label>
+                            <input
+                                id="bukti_pembayaran"
+                                name="bukti_pembayaran"
+                                form="form-konfirmasi-pembayaran"
+                                type="file"
+                                class="form-control mb-3"
+                                style="min-height: 44px;"
+                            >
+
+                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-3 border-top">
+                                <small class="text-muted">Status akan tetap Menunggu sampai diverifikasi admin.</small>
+                                <button type="submit" form="form-konfirmasi-pembayaran" class="btn btn-primary px-4" style="min-height: 44px;">
+                                    Kirim Konfirmasi Pembayaran
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card border-0 shadow-sm rounded-4">
+                        <div class="card-body p-4">
+                            <h2 class="h6 mb-2">Instruksi Pembayaran</h2>
+                            @if ($instruksiAktif)
+                                <p class="mb-1"><strong>Metode:</strong> {{ $instruksiAktif['label'] }}</p>
+                                <p class="mb-1"><strong>Tujuan:</strong> {{ $instruksiAktif['tujuan'] }}</p>
+                                <p class="mb-3"><strong>Nominal:</strong> {{ $nominalFormat }}</p>
+                                <ol class="ps-3 mb-0">
+                                    @foreach ($instruksiAktif['instruksi'] as $langkah)
+                                        <li class="mb-1">{{ $langkah }}</li>
+                                    @endforeach
+                                </ol>
+                            @endif
+                        </div>
+                    </div>
+                </div>
+            </div>
+        @endunless
     </div>
 </div>
 @endsection
