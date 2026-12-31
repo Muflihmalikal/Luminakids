@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\StatusPembayaran;
 use Illuminate\Database\Eloquent\Model;
 
 class Invoice extends Model
@@ -19,6 +20,7 @@ class Invoice extends Model
             'subtotal' => 'decimal:2',
             'diskon' => 'decimal:2',
             'total' => 'decimal:2',
+            'status' => StatusPembayaran::class,
             'waktu_bayar' => 'datetime',
             'kedaluwarsa_pada' => 'datetime',
         ];
