@@ -18,6 +18,7 @@ use App\Http\Controllers\Peserta\SkorController;
 use App\Http\Controllers\Publik\KategoriController as PublikKategoriController;
 use App\Http\Controllers\Ujian\PersiapanController;
 use App\Http\Controllers\Ujian\UjianController;
+use App\Http\Controllers\Ujian\AuditLogController;
 use App\Http\Middleware\CekPeran;
 use App\Http\Middleware\CekSesiUjian;
 use App\Models\Kategori;
@@ -121,6 +122,10 @@ Route::middleware(['auth', CekPeran::class.':'.Peran::Peserta->value])
             ->whereNumber('sesi')
             ->middleware(CekSesiUjian::class)
             ->name('selesai');
+        Route::post('/{pendaftaran}/kerjakan/{sesi}/log', [AuditLogController::class, 'simpan'])
+            ->whereNumber(['pendaftaran', 'sesi'])
+            ->middleware([CekSesiUjian::class, 'throttle:60,1,audit'])
+            ->name('log');
     });
 
 Route::middleware(['auth', CekPeran::class.':'.Peran::Admin->value])
