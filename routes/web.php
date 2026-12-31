@@ -16,9 +16,10 @@ use App\Http\Controllers\Peserta\PembayaranController;
 use App\Http\Controllers\Peserta\PendaftaranController;
 use App\Http\Controllers\Peserta\SkorController;
 use App\Http\Controllers\Publik\KategoriController as PublikKategoriController;
+use App\Http\Controllers\Ujian\AuditLogController;
 use App\Http\Controllers\Ujian\PersiapanController;
 use App\Http\Controllers\Ujian\UjianController;
-use App\Http\Controllers\Ujian\AuditLogController;
+use App\Http\Controllers\Webhook\MidtransController;
 use App\Http\Middleware\CekPeran;
 use App\Http\Middleware\CekSesiUjian;
 use App\Models\Kategori;
@@ -31,6 +32,10 @@ Route::get('/', function () {
 })->name('beranda');
 
 Route::get('/kategori', [PublikKategoriController::class, 'index'])->name('kategori.index');
+
+Route::post('/webhooks/midtrans', MidtransController::class)
+    ->middleware('throttle:60,1')
+    ->name('webhooks.midtrans');
 
 Route::middleware('guest')->group(function () {
     Route::get('/register', [RegisterController::class, 'create'])->name('register');

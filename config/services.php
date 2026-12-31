@@ -39,4 +39,8 @@ return [
         'grup_wa_url' => env('LUMINA_GRUP_WA_URL'),
     ],
 
+    'midtrans' => [
+        'server_key' => env('MIDTRANS_SERVER_KEY'),
+        'is_production' => env('MIDTRANS_IS_PRODUCTION', false),
+    ],
 ];
