@@ -9,8 +9,12 @@
             <span class="navbar-toggler-icon"></span>
         </button>
 
+        @php
+            $sembunyikanMenuTengah = request()->routeIs('peserta.invoice.*', 'peserta.pembayaran.*');
+        @endphp
+
         <div class="collapse navbar-collapse" id="menuUtama">
-            @unless (request()->routeIs('peserta.invoice.*'))
+            @unless ($sembunyikanMenuTengah)
                 <ul class="navbar-nav mx-auto gap-lg-4 menu-tengah">
                     <li class="nav-item"><a class="nav-link" href="{{ route('kategori.index') }}">Kategori Lomba</a></li>
                     <li class="nav-item"><a class="nav-link" href="{{ url('/#alur-pendaftaran') }}">Alur Pendaftaran</a></li>
@@ -18,7 +22,7 @@
                 </ul>
             @endunless
 
-            <div class="d-flex flex-column flex-lg-row align-items-lg-center gap-2 mt-3 mt-lg-0 ms-auto">
+            <div class="d-flex flex-column flex-lg-row align-items-lg-center gap-2 mt-3 mt-lg-0 {{ $sembunyikanMenuTengah ? 'ms-auto' : '' }}">
                 @guest
                     <a href="{{ route('register') }}" class="btn btn-primary">
                         <i class="bi bi-person-check" aria-hidden="true"></i> Daftar Lomba

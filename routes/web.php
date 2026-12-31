@@ -8,10 +8,11 @@ use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
-use App\Http\Controllers\Peserta\InvoiceController;
 use App\Http\Controllers\Monitoring\DashboardController as MonitoringDashboardController;
 use App\Http\Controllers\Monitoring\HargaPaketController;
 use App\Http\Controllers\Peserta\DashboardController;
+use App\Http\Controllers\Peserta\InvoiceController;
+use App\Http\Controllers\Peserta\PembayaranController;
 use App\Http\Controllers\Peserta\PendaftaranController;
 use App\Http\Controllers\Peserta\SkorController;
 use App\Http\Controllers\Publik\KategoriController as PublikKategoriController;
@@ -59,6 +60,7 @@ Route::middleware('auth')->group(function () {
         ->middleware('throttle:6,1')
         ->name('verification.send');
 });
+
 Route::middleware(['auth', CekPeran::class.':'.Peran::Peserta->value])
     ->get('/peserta/skor/{pendaftaran}', [SkorController::class, 'unduh'])
     ->whereNumber('pendaftaran')
@@ -69,6 +71,19 @@ Route::middleware(['auth', CekPeran::class.':'.Peran::Peserta->value])
     ->get('/peserta/invoice/{invoice}', [InvoiceController::class, 'show'])
     ->whereNumber('invoice')
     ->name('peserta.invoice.show');
+
+Route::middleware(['auth', CekPeran::class.':'.Peran::Peserta->value])
+    ->prefix('peserta')
+    ->name('peserta.')
+    ->group(function () {
+        Route::get('/pembayaran/{invoice}', [PembayaranController::class, 'show'])
+            ->whereNumber('invoice')
+            ->name('pembayaran.show');
+
+        Route::post('/pembayaran/{invoice}', [PembayaranController::class, 'store'])
+            ->whereNumber('invoice')
+            ->name('pembayaran.store');
+    });
 
 Route::middleware(['auth', CekPeran::class.':'.Peran::Peserta->value])
     ->prefix('ujian')
