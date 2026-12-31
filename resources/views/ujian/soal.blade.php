@@ -10,6 +10,7 @@
         </div>
         <div class="d-flex align-items-center gap-2">
             <span id="status-simpan" class="badge bg-success-subtle text-success border border-success-subtle" role="status">Tersimpan</span>
+            <span class="badge bg-primary-subtle text-primary-emphasis">Fokus Tab Tercatat: <span id="jumlah-keluar">{{ \App\Models\AuditLog::where('sesi_id', $sesi->id)->count() }}</span>x</span>
             <span class="badge text-bg-accent font-monospace fs-6"><i class="bi bi-stopwatch" aria-hidden="true"></i> <span id="countdown-ujian">--:--</span></span>
         </div>
     </div>
@@ -41,7 +42,8 @@
         <span id="pesan-koneksi">Koneksi terputus. Sesi tetap aman di server dan waktu akan disinkronkan otomatis saat internet kembali.</span>
     </div>
 
-    <div id="ujian" class="row g-4" data-csrf="{{ csrf_token() }}">
+    <div id="ujian" class="row g-4" data-csrf="{{ csrf_token() }}"
+        data-log-url="{{ route('ujian.log', ['pendaftaran' => $pendaftaran, 'sesi' => $sesi]) }}">
         <div class="col-lg-8">
             @forelse ($daftarSoal as $soal)
                 @php
@@ -293,4 +295,5 @@
 })();
 </script>
 <script src="{{ asset('js/ujian.js') }}"></script>
+<script src="{{ asset('js/audit.js') }}"></script>
 @endpush
