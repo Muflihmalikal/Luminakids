@@ -8,6 +8,7 @@ use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\Peserta\InvoiceController;
 use App\Http\Controllers\Monitoring\DashboardController as MonitoringDashboardController;
 use App\Http\Controllers\Monitoring\HargaPaketController;
 use App\Http\Controllers\Peserta\DashboardController;
@@ -63,6 +64,11 @@ Route::middleware(['auth', CekPeran::class.':'.Peran::Peserta->value])
     ->whereNumber('pendaftaran')
     ->middleware('throttle:10,1,skor')
     ->name('peserta.skor.unduh');
+
+Route::middleware(['auth', CekPeran::class.':'.Peran::Peserta->value])
+    ->get('/peserta/invoice/{invoice}', [InvoiceController::class, 'show'])
+    ->whereNumber('invoice')
+    ->name('peserta.invoice.show');
 
 Route::middleware(['auth', CekPeran::class.':'.Peran::Peserta->value])
     ->prefix('ujian')
