@@ -4,8 +4,12 @@ namespace App\Http\Controllers\Monitoring;
 
 use App\Enums\Peran;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Monitoring\SimpanHargaKategoriRequest;
+use App\Http\Requests\Monitoring\SimpanPaketDiskonRequest;
+use App\Models\Kategori;
+use App\Models\Paket;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -16,75 +20,84 @@ class HargaPaketController extends Controller
     {
         $this->pastikanStakeholder();
 
+        $paket = Paket::query()->with('kategori:id')->orderBy('id')->get();
+
         return view('monitoring.harga-paket', [
-            'kategori' => DB::table('kategori')->orderBy('nama')->get(),
-            'paket' => DB::table('paket')->orderBy('id')->get(),
-            'isiPaket' => DB::table('paket_kategori')->get()
-                ->groupBy('paket_id')
-                ->map(fn ($baris) => $baris->pluck('kategori_id')->all()),
+            'kategori' => Kategori::query()->orderBy('nama')->get(),
+            'paket' => $paket,
+            'isiPaket' => $paket->mapWithKeys(fn (Paket $item) => [
+                $item->id => $item->kategori->pluck('id')->map(fn ($id) => (int) $id)->all(),
+            ]),
         ]);
     }
 
-    public function updateHarga(Request $request, int $kategori): RedirectResponse
+    public function updateHarga(SimpanHargaKategoriRequest $request, Kategori $kategori): RedirectResponse
     {
         $this->pastikanStakeholder();
 
-        $data = $request->validate(['biaya' => ['required', 'integer', 'min:0', 'max:9999999999']]);
+        $harga = (float) $request->validated('harga');
 
-        abort_unless(DB::table('kategori')->where('id', $kategori)->exists(), 404);
-        DB::table('kategori')->where('id', $kategori)->update($data + ['updated_at' => now()]);
-
-        return back()->with('sukses', 'Harga kategori disimpan.');
-    }
-
-    public function simpanPaket(Request $request, ?int $paket = null): RedirectResponse
-    {
-        $this->pastikanStakeholder();
-
-        $data = $request->validate([
-            'nama' => ['required', 'string', 'max:255'],
-            'diskon' => ['required', 'integer', 'min:0'],
-            'kategori' => ['required', 'array', 'min:1'],
-            'kategori.*' => ['integer', 'distinct', 'exists:kategori,id'],
+        $kategori->update([
+            'harga' => $harga,
+            'biaya' => $harga,
         ]);
 
-        if ($data['diskon'] > DB::table('kategori')->whereIn('id', $data['kategori'])->sum('biaya')) {
+        return back()->with('success', 'Harga kategori disimpan. Invoice lama tidak berubah.');
+    }
+
+    public function simpanPaket(SimpanPaketDiskonRequest $request, ?Paket $paket = null): RedirectResponse
+    {
+        $this->pastikanStakeholder();
+
+        $data = $request->validated();
+        $kategoriIds = array_map('intval', $data['kategori_ids']);
+        $tipeDiskon = $data['tipe_diskon'];
+        $nilaiDiskon = (float) $data['diskon'];
+
+        $subtotalKategori = (float) Kategori::query()
+            ->whereIn('id', $kategoriIds)
+            ->get()
+            ->sum(fn (Kategori $k) => (float) ($k->harga ?? $k->biaya ?? 0));
+
+        if ($tipeDiskon === 'persen' && $nilaiDiskon > 100) {
             throw ValidationException::withMessages([
-                'diskon' => 'Diskon tidak boleh melebihi total harga kategori.',
+                'diskon' => 'Diskon persen tidak boleh melebihi 100%.',
             ]);
         }
 
-        DB::transaction(function () use ($request, $data, $paket) {
-            $isi = [
+        if ($tipeDiskon === 'nominal' && $nilaiDiskon > $subtotalKategori) {
+            throw ValidationException::withMessages([
+                'diskon' => 'Diskon nominal tidak boleh melebihi total harga kategori.',
+            ]);
+        }
+
+        DB::transaction(function () use ($data, $kategoriIds, $tipeDiskon, $nilaiDiskon, $paket) {
+            $payload = [
                 'nama' => $data['nama'],
-                'diskon' => $data['diskon'],
-                'is_aktif' => $request->boolean('is_aktif'),
-                'updated_at' => now(),
+                'tipe_diskon' => $tipeDiskon,
+                'diskon' => $nilaiDiskon,
+                'is_aktif' => (bool) ($data['is_aktif'] ?? false),
             ];
 
-            if ($paket) {
-                abort_unless(DB::table('paket')->where('id', $paket)->exists(), 404);
-                DB::table('paket')->where('id', $paket)->update($isi);
-                $id = $paket;
-            } else {
-                $id = DB::table('paket')->insertGetId($isi + ['created_at' => now()]);
-            }
-
-            DB::table('paket_kategori')->where('paket_id', $id)->delete();
-            DB::table('paket_kategori')->insert(array_map(
-                fn ($k) => ['paket_id' => $id, 'kategori_id' => $k],
-                $data['kategori']
-            ));
+            $targetPaket = $paket ?? new Paket();
+            $targetPaket->fill($payload)->save();
+            $targetPaket->kategori()->sync($kategoriIds);
         });
 
-        return back()->with('sukses', 'Paket disimpan.');
+        return back()->with('success', 'Paket dan diskon disimpan. Invoice lama tidak berubah.');
     }
 
     private function pastikanStakeholder(): void
     {
-        abort_unless(DB::table('pengguna_peran')
-            ->where('user_id', auth()->id())
-            ->where('peran', Peran::Stakeholder->value)
-            ->exists(), 403);
+        $userId = Auth::id();
+
+        abort_unless(
+            $userId !== null
+                && DB::table('pengguna_peran')
+                    ->where('user_id', $userId)
+                    ->where('peran', Peran::Stakeholder->value)
+                    ->exists(),
+            403
+        );
     }
 }
