@@ -7,14 +7,21 @@ use App\Models\Soal;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use OpenSpout\Reader\XLSX\Reader as XlsxReader;
 
 class ImportSoalService
 {
     /**
+     * @param  array<string, mixed>  $options
      * @return array{errors: array<int, array{baris: int, pesan: string}>, summary: array{berhasil: int, gagal: int}}
      */
-    public function import(UploadedFile $file): array
+    public function import(UploadedFile $file, array $options = []): array
     {
+        $ext = Str::lower((string) $file->getClientOriginalExtension());
+        if ($ext === 'xlsx') {
+            return $this->importXlsx($file, $options);
+        }
+
         $handle = fopen($file->getRealPath(), 'r');
         if ($handle === false) {
             return [
@@ -43,6 +50,8 @@ class ImportSoalService
         $kategoriMap = Kategori::pluck('id', 'nama')
             ->mapWithKeys(fn ($id, $nama) => [Str::lower(trim((string) $nama)) => $id]);
 
+        $fallbackKategoriId = isset($options['kategori_id']) ? (int) $options['kategori_id'] : null;
+
         $errors = [];
         $rowsToInsert = [];
         $lineNumber = 1;
@@ -60,9 +69,10 @@ class ImportSoalService
                 }
             }
 
-            $validated = $this->validateRow($row, $lineNumber, $kategoriMap);
+            $validated = $this->validateRow($row, $kategoriMap, $fallbackKategoriId);
             if ($validated['error'] !== null) {
                 $errors[] = ['baris' => $lineNumber, 'pesan' => $validated['error']];
+
                 continue;
             }
 
@@ -71,6 +81,110 @@ class ImportSoalService
 
         fclose($handle);
 
+        return $this->persistRows($rowsToInsert, $errors);
+    }
+
+    /**
+     * @param  array<string, mixed>  $options
+     * @return array{errors: array<int, array{baris: int, pesan: string}>, summary: array{berhasil: int, gagal: int}}
+     */
+    private function importXlsx(UploadedFile $file, array $options = []): array
+    {
+        $reader = new XlsxReader;
+        $reader->open($file->getRealPath());
+
+        try {
+            $targetSheet = null;
+            $firstSheet = null;
+
+            foreach ($reader->getSheetIterator() as $sheet) {
+                if ($firstSheet === null) {
+                    $firstSheet = $sheet;
+                }
+                if (Str::lower(trim($sheet->getName())) === 'soal') {
+                    $targetSheet = $sheet;
+                    break;
+                }
+            }
+
+            $sheetToRead = $targetSheet ?? $firstSheet;
+            if ($sheetToRead === null) {
+                return [
+                    'errors' => [['baris' => 0, 'pesan' => 'Sheet pada file XLSX tidak ditemukan.']],
+                    'summary' => ['berhasil' => 0, 'gagal' => 1],
+                ];
+            }
+
+            $kategoriMap = Kategori::pluck('id', 'nama')
+                ->mapWithKeys(fn ($id, $nama) => [Str::lower(trim((string) $nama)) => $id]);
+
+            $fallbackKategoriId = isset($options['kategori_id']) ? (int) $options['kategori_id'] : null;
+
+            $headers = [];
+            $errors = [];
+            $rowsToInsert = [];
+            $lineNumber = 0;
+
+            foreach ($sheetToRead->getRowIterator() as $rowObj) {
+                $lineNumber++;
+                $cells = array_map(
+                    fn ($v) => trim((string) $v),
+                    $rowObj->toArray()
+                );
+
+                if ($headers === []) {
+                    if (count(array_filter($cells, fn ($v) => $v !== '')) === 0) {
+                        continue;
+                    }
+                    $headers = array_map(
+                        fn ($col) => Str::of($col)->lower()->toString(),
+                        $cells
+                    );
+
+                    continue;
+                }
+
+                if (count(array_filter($cells, fn ($v) => $v !== '')) === 0) {
+                    continue;
+                }
+
+                $row = [];
+                foreach ($headers as $idx => $key) {
+                    if ($key !== '') {
+                        $row[$key] = $cells[$idx] ?? '';
+                    }
+                }
+
+                $validated = $this->validateRow($row, $kategoriMap, $fallbackKategoriId);
+                if ($validated['error'] !== null) {
+                    $errors[] = ['baris' => $lineNumber, 'pesan' => $validated['error']];
+
+                    continue;
+                }
+
+                $rowsToInsert[] = $validated['data'];
+            }
+
+            if ($headers === []) {
+                return [
+                    'errors' => [['baris' => 0, 'pesan' => 'File XLSX kosong.']],
+                    'summary' => ['berhasil' => 0, 'gagal' => 1],
+                ];
+            }
+
+            return $this->persistRows($rowsToInsert, $errors);
+        } finally {
+            $reader->close();
+        }
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $rowsToInsert
+     * @param  array<int, array{baris: int, pesan: string}>  $errors
+     * @return array{errors: array<int, array{baris: int, pesan: string}>, summary: array{berhasil: int, gagal: int}}
+     */
+    private function persistRows(array $rowsToInsert, array $errors): array
+    {
         if ($errors !== []) {
             return [
                 'errors' => $errors,
@@ -108,20 +222,22 @@ class ImportSoalService
      * @param  \Illuminate\Support\Collection<string, int>  $kategoriMap
      * @return array{error: ?string, data?: array<string, mixed>}
      */
-    private function validateRow(array $row, int $lineNumber, $kategoriMap): array
+    private function validateRow(array $row, $kategoriMap, ?int $fallbackKategoriId): array
     {
         $kategoriKey = Str::lower($row['kategori'] ?? '');
-        $kategoriId = $kategoriMap->get($kategoriKey);
+        $kategoriId = $kategoriKey !== '' ? $kategoriMap->get($kategoriKey) : $fallbackKategoriId;
         if (! $kategoriId) {
-            return ['error' => "Kategori '{$row['kategori']}' tidak ditemukan."];
+            return ['error' => "Kategori '{$kategoriKey}' tidak ditemukan."];
         }
 
         $tipe = Str::lower($row['tipe'] ?? '');
-        $isi = $row['isi'] ?? '';
-        $poin = filter_var($row['poin'] ?? null, FILTER_VALIDATE_INT);
+        $pertanyaan = $row['pertanyaan'] ?? '';
+        $isi = $pertanyaan !== '' ? $pertanyaan : ($row['isi'] ?? '');
+        $poinRaw = $row['poin'] ?? null;
+        $poin = is_numeric($poinRaw) && (float) $poinRaw == (int) $poinRaw ? (int) $poinRaw : false;
 
         if ($isi === '') {
-            return ['error' => 'Kolom isi soal wajib diisi.'];
+            return ['error' => 'Kolom pertanyaan/isi soal wajib diisi.'];
         }
 
         if ($poin === false || $poin <= 0) {
@@ -146,7 +262,7 @@ class ImportSoalService
             return ['error' => "Tipe soal '{$tipe}' tidak didukung."];
         }
 
-        $opsiLabels = ['a', 'b', 'c', 'd'];
+        $opsiLabels = ['a', 'b', 'c', 'd', 'e'];
         $opsiRows = [];
         $kunciLetters = collect(explode(',', Str::lower($row['kunci'] ?? '')))
             ->map(fn ($k) => trim($k))

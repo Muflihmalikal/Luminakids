@@ -1,8 +1,8 @@
 @extends('layouts.admin')
 
-@section('title', 'Import Soal CSV')
-@section('page-title', 'Import Soal CSV')
-@section('page-subtitle', 'Unggah file CSV untuk menambahkan soal pilihan ganda dan esai beserta opsi atau rubrik')
+@section('title', 'Import Soal XLSX')
+@section('page-title', 'Import Soal XLSX')
+@section('page-subtitle', 'Unggah file Excel (.xlsx) untuk menambahkan soal pilihan ganda dan esai beserta opsi atau rubrik')
 
 @section('page-actions')
     <div class="d-flex gap-2">
@@ -51,11 +51,11 @@
             <div class="imp-card p-4">
                 <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-3 mb-4 border-bottom">
                     <div>
-                        <h2 class="h6 fw-bold mb-1" style="color:#14213D;">Unggah Berkas CSV</h2>
-                        <p class="small text-secondary mb-0">Pastikan nama <span class="imp-code">kategori</span> sudah terdaftar di sistem.</p>
+                        <h2 class="h6 fw-bold mb-1" style="color:#14213D;">Unggah Berkas XLSX</h2>
+                        <p class="small text-secondary mb-0">Gunakan sheet <span class="imp-code">Soal</span> sesuai <span class="imp-code">contoh-soal.xlsx</span>.</p>
                     </div>
                     <a href="{{ route('admin.soal.import.template') }}" class="btn btn-outline-primary btn-sm rounded-3 px-3">
-                        <i class="bi bi-filetype-csv me-1"></i> Template CSV
+                        <i class="bi bi-file-earmark-spreadsheet me-1"></i> Template XLSX
                     </a>
                 </div>
 
@@ -64,18 +64,18 @@
 
                     <div class="imp-dropzone mb-4">
                         <label for="file" class="form-label fw-semibold mb-2" style="color:#14213D;">
-                            Pilih File CSV
+                            Pilih File XLSX
                         </label>
                         <input
                             type="file"
                             id="file"
                             name="file"
-                            accept=".csv,text/csv"
+                            accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
                             class="form-control rounded-3 @error('file') is-invalid @enderror"
                             required
                         >
                         <div class="form-text mt-2">
-                            Format yang didukung: <span class="imp-code">.csv</span> (UTF-8).
+                            Format yang didukung: <span class="imp-code">.xlsx</span>.
                         </div>
                         @error('file')
                             <div class="invalid-feedback">{{ $message }}</div>
@@ -96,17 +96,18 @@
 
         <div class="col-lg-5">
             <div class="imp-card p-4 h-100">
-                <h2 class="h6 fw-bold mb-2" style="color:#14213D;">Panduan Kolom CSV</h2>
+                <h2 class="h6 fw-bold mb-2" style="color:#14213D;">Panduan Kolom Template</h2>
                 <p class="small text-secondary mb-3">
-                    Urutan header wajib:
+                    Urutan header wajib (10 kolom):
                 </p>
                 <div class="small mb-3 p-3 rounded-3 bg-light border text-break">
-                    <code>kategori,tipe,isi,poin,opsi_a,opsi_b,opsi_c,opsi_d,kunci,rubrik</code>
+                    <code>tipe,pertanyaan,opsi_a,opsi_b,opsi_c,opsi_d,opsi_e,kunci,poin,rubrik</code>
                 </div>
                 <ul class="small text-secondary mb-0 ps-3">
-                    <li class="mb-1"><strong class="text-dark">pg:</strong> isi <span class="imp-code">opsi_a</span>–<span class="imp-code">opsi_d</span> dan <span class="imp-code">kunci</span> (<span class="imp-code">a</span>/<span class="imp-code">b</span>/<span class="imp-code">c</span>/<span class="imp-code">d</span>).</li>
+                    <li class="mb-1"><strong class="text-dark">pg:</strong> isi <span class="imp-code">opsi_a</span>–<span class="imp-code">opsi_e</span> (opsional) dan <span class="imp-code">kunci</span> (<span class="imp-code">A</span>–<span class="imp-code">E</span>).</li>
+                    <li class="mb-1"><strong class="text-dark">pg_kompleks:</strong> pisahkan kunci dengan koma tanpa spasi (mis. <span class="imp-code">A,C</span>).</li>
                     <li class="mb-1"><strong class="text-dark">esai:</strong> kosongkan opsi &amp; kunci, isi <span class="imp-code">rubrik</span>.</li>
-                    <li><strong class="text-dark">poin:</strong> angka bobot soal (contoh: <span class="imp-code">10</span> atau <span class="imp-code">20</span>).</li>
+                    <li><strong class="text-dark">poin:</strong> angka bobot soal (contoh: <span class="imp-code">5</span> atau <span class="imp-code">10</span>).</li>
                 </ul>
             </div>
         </div>

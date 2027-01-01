@@ -7,7 +7,7 @@
 @section('page-actions')
     <div class="d-flex gap-2">
         <a href="{{ route('admin.soal.import') }}" class="btn btn-outline-primary btn-sm rounded-3 px-3 bg-white">
-            <i class="bi bi-upload me-1"></i> Import CSV
+            <i class="bi bi-upload me-1"></i> Import XLSX
         </a>
         <button type="button" class="btn btn-outline-secondary btn-sm rounded-3 px-3 bg-white" data-switch-tab="tab-rubrik">
             <i class="bi bi-sliders me-1"></i> Atur Rubrik

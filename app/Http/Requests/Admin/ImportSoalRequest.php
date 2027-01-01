@@ -14,10 +14,15 @@ class ImportSoalRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'kategori_id' => [
+                'nullable',
+                'integer',
+                'exists:kategori,id',
+            ],
             'file' => [
                 'required',
                 'file',
-                'mimes:csv,txt',
+                'mimes:xlsx,csv,txt',
                 'max:2048',
             ],
         ];
@@ -26,8 +31,9 @@ class ImportSoalRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'file.required' => 'Pilih file CSV terlebih dahulu.',
-            'file.mimes' => 'Format file harus CSV (.csv atau .txt).',
+            'kategori_id.exists' => 'Kategori yang dipilih tidak ditemukan.',
+            'file.required' => 'Pilih file Excel (.xlsx) atau CSV terlebih dahulu.',
+            'file.mimes' => 'Format file harus Excel (.xlsx) atau CSV (.csv/.txt).',
             'file.max' => 'Ukuran file maksimal 2 MB.',
         ];
     }

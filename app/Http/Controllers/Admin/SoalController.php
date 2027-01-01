@@ -14,7 +14,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
-use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class SoalController extends Controller
 {
@@ -74,46 +74,12 @@ class SoalController extends Controller
         ]);
     }
 
-    public function downloadTemplate(): StreamedResponse
+    public function downloadTemplate(): BinaryFileResponse
     {
-        $headers = [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-            'Content-Disposition' => 'attachment; filename="template-import-soal.csv"',
-        ];
+        $path = storage_path('app/templates/contoh-soal.xlsx');
+        abort_unless(is_file($path), 404, 'File template tidak ditemukan.');
 
-        $columns = [
-            'kategori',
-            'tipe',
-            'isi',
-            'poin',
-            'opsi_a',
-            'opsi_b',
-            'opsi_c',
-            'opsi_d',
-            'kunci',
-            'rubrik',
-        ];
-
-        $sample = [
-            'Umum',
-            'pg',
-            'Contoh soal pilihan ganda',
-            '10',
-            'Opsi A',
-            'Opsi B',
-            'Opsi C',
-            'Opsi D',
-            'A',
-            '',
-        ];
-
-        return response()->stream(function () use ($columns, $sample): void {
-            $handle = fopen('php://output', 'w');
-            fwrite($handle, "\xEF\xBB\xBF");
-            fputcsv($handle, $columns);
-            fputcsv($handle, $sample);
-            fclose($handle);
-        }, 200, $headers);
+        return response()->download($path, 'contoh-soal.xlsx');
     }
 
     public function import(ImportSoalRequest $request, ImportSoalService $service): RedirectResponse
