@@ -9,7 +9,7 @@ class Kategori extends Model
     protected $table = 'kategori';
 
     protected $fillable = [
-        'nama', 'kelas', 'biaya', 'mulai', 'selesai', 'durasi',
+        'nama', 'kelas', 'biaya', 'harga', 'mulai', 'selesai', 'durasi',
         'jumlah_soal', 'link_grup', 'is_aktif', 'hasil_dipublikasikan',
     ];
 
@@ -17,6 +17,7 @@ class Kategori extends Model
     {
         return [
             'biaya' => 'decimal:2',
+            'harga' => 'decimal:2',
             'mulai' => 'datetime',
             'selesai' => 'datetime',
             'is_aktif' => 'boolean',
