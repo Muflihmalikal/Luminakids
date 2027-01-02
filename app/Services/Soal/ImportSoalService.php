@@ -50,7 +50,10 @@ class ImportSoalService
         $kategoriMap = Kategori::pluck('id', 'nama')
             ->mapWithKeys(fn ($id, $nama) => [Str::lower(trim((string) $nama)) => $id]);
 
-        $fallbackKategoriId = isset($options['kategori_id']) ? (int) $options['kategori_id'] : null;
+        $fallbackKategoriId = isset($options['kategori_id']) && (int) $options['kategori_id'] > 0
+            ? (int) $options['kategori_id']
+            : (int) ($kategoriMap->first() ?? 0);
+        $fallbackKategoriId = $fallbackKategoriId > 0 ? $fallbackKategoriId : null;
 
         $errors = [];
         $rowsToInsert = [];
@@ -118,7 +121,10 @@ class ImportSoalService
             $kategoriMap = Kategori::pluck('id', 'nama')
                 ->mapWithKeys(fn ($id, $nama) => [Str::lower(trim((string) $nama)) => $id]);
 
-            $fallbackKategoriId = isset($options['kategori_id']) ? (int) $options['kategori_id'] : null;
+            $fallbackKategoriId = isset($options['kategori_id']) && (int) $options['kategori_id'] > 0
+                ? (int) $options['kategori_id']
+                : (int) ($kategoriMap->first() ?? 0);
+            $fallbackKategoriId = $fallbackKategoriId > 0 ? $fallbackKategoriId : null;
 
             $headers = [];
             $errors = [];
@@ -127,10 +133,17 @@ class ImportSoalService
 
             foreach ($sheetToRead->getRowIterator() as $rowObj) {
                 $lineNumber++;
-                $cells = array_map(
-                    fn ($v) => trim((string) $v),
-                    $rowObj->toArray()
-                );
+                $cells = array_map(function ($v): string {
+                    if ($v instanceof \DateTimeInterface) {
+                        return trim($v->format('Y-m-d H:i:s'));
+                    }
+
+                    if (is_scalar($v) || $v === null) {
+                        return trim((string) $v);
+                    }
+
+                    return '';
+                }, $rowObj->toArray());
 
                 if ($headers === []) {
                     if (count(array_filter($cells, fn ($v) => $v !== '')) === 0) {
@@ -225,7 +238,10 @@ class ImportSoalService
     private function validateRow(array $row, $kategoriMap, ?int $fallbackKategoriId): array
     {
         $kategoriKey = Str::lower($row['kategori'] ?? '');
-        $kategoriId = $kategoriKey !== '' ? $kategoriMap->get($kategoriKey) : $fallbackKategoriId;
+        $kategoriId = $kategoriKey !== ''
+            ? $kategoriMap->get($kategoriKey)
+            : $fallbackKategoriId;
+
         if (! $kategoriId) {
             return ['error' => "Kategori '{$kategoriKey}' tidak ditemukan."];
         }

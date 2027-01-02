@@ -97,8 +97,8 @@ class SoalController extends Controller
         $imported = $result['summary']['berhasil'] ?? $result['imported'] ?? 0;
 
         return redirect()
-            ->route('admin.soal.index')
-            ->with('success', "Berhasil mengimpor {$imported} soal.");
+            ->route('admin.soal.import')
+            ->with('sukses', "Berhasil mengimpor {$imported} soal.");
     }
 
     private function form(Soal $soal): View
