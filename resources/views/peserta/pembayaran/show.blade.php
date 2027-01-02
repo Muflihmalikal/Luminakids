@@ -1,6 +1,24 @@
 @extends('layouts.app')
 
 @section('content')
+@php
+    $isKedaluwarsa = $isKedaluwarsa ?? ($invoice->status === \App\Enums\StatusPembayaran::Kedaluwarsa);
+    $isGagal = $invoice->status === \App\Enums\StatusPembayaran::Gagal;
+    $tutupForm = $isLunas || $isKedaluwarsa;
+    $badgeClass = match (true) {
+        $isLunas => 'text-bg-success',
+        $isKedaluwarsa => 'text-bg-secondary',
+        $isGagal => 'text-bg-danger',
+        default => 'text-bg-warning',
+    };
+    $badgeIcon = match (true) {
+        $isLunas => 'bi-check-circle',
+        $isKedaluwarsa => 'bi-hourglass-bottom',
+        $isGagal => 'bi-x-circle',
+        default => 'bi-hourglass-split',
+    };
+@endphp
+
 <div class="container pt-2 pb-4" style="max-width: 1140px;">
     <div class="d-flex justify-content-between align-items-center mb-3">
         <a href="{{ url('/') }}" class="small text-decoration-none link-primary fw-medium">
@@ -15,9 +33,14 @@
                 <p class="text-muted mb-0">
                     Invoice #{{ $invoice->kode ?? $invoice->order_id ?? $invoice->id }} · Total Tagihan: <strong>{{ $nominalFormat }}</strong>
                 </p>
+                @if ($invoice->kedaluwarsa_pada)
+                    <p class="small text-muted mb-0 mt-1">
+                        Batas pembayaran: <strong>{{ $invoice->kedaluwarsa_pada->translatedFormat('d M Y H:i') }} WIB</strong>
+                    </p>
+                @endif
             </div>
-            <span class="badge rounded-pill {{ $isLunas ? 'text-bg-success' : 'text-bg-warning' }} px-3 py-2">
-                <i class="bi {{ $isLunas ? 'bi-check-circle' : 'bi-hourglass-split' }} me-1" aria-hidden="true"></i>
+            <span class="badge rounded-pill {{ $badgeClass }} px-3 py-2">
+                <i class="bi {{ $badgeIcon }} me-1" aria-hidden="true"></i>
                 Status: {{ $statusLabel }}
             </span>
         </div>
@@ -25,6 +48,10 @@
 
     @if (session('status'))
         <div class="alert alert-success" role="status">{{ session('status') }}</div>
+    @endif
+
+    @if (session('error'))
+        <div class="alert alert-danger" role="alert">{{ session('error') }}</div>
     @endif
 
     @if ($errors->any())
@@ -38,8 +65,8 @@
     @endif
 
     <div class="row g-4 align-items-start">
-        <div class="col-12 {{ $isLunas ? 'col-lg-12' : 'col-lg-7' }}">
-            @unless ($isLunas)
+        <div class="col-12 {{ $tutupForm ? 'col-lg-12' : 'col-lg-7' }}">
+            @unless ($tutupForm)
                 <form id="form-konfirmasi-pembayaran" method="POST" action="{{ route('peserta.pembayaran.store', $invoice) }}" enctype="multipart/form-data">
                     @csrf
 
@@ -79,7 +106,7 @@
                 </form>
             @endunless
 
-            <div class="card border-0 shadow-sm rounded-4 {{ $isLunas ? '' : 'mt-2' }}">
+            <div class="card border-0 shadow-sm rounded-4 {{ $tutupForm ? '' : 'mt-2' }}">
                 <div class="card-body p-4">
                     <h2 class="h6 mb-2">Akses Ujian & Grup</h2>
                     @if ($isLunas)
@@ -89,6 +116,22 @@
                         <p class="mb-0">
                             <i class="bi bi-check-circle me-1" aria-hidden="true"></i>
                             Pembayaran lunas. Token ujian, jadwal, dan tautan grup WhatsApp sudah aktif.
+                        </p>
+                    @elseif ($isKedaluwarsa)
+                        <div class="alert alert-secondary mb-3" role="alert">
+                            Batas waktu pembayaran sudah lewat. Invoice ini <strong>Kedaluwarsa</strong> dan tidak dapat dibayar lagi.
+                        </div>
+                        <p class="text-muted mb-0">
+                            <i class="bi bi-hourglass-bottom me-1" aria-hidden="true"></i>
+                            Silakan daftar ulang untuk mendapatkan invoice baru.
+                        </p>
+                    @elseif ($isGagal)
+                        <div class="alert alert-danger mb-3" role="alert">
+                            Pembayaran sebelumnya <strong>Gagal</strong>. Kamu bisa memilih ulang metode dan mengunggah bukti bayar baru.
+                        </div>
+                        <p class="text-muted mb-0">
+                            <i class="bi bi-lock me-1" aria-hidden="true"></i>
+                            Token ujian, jadwal, dan tautan grup WhatsApp tampil setelah pembayaran diverifikasi lunas oleh admin.
                         </p>
                     @else
                         <p class="text-muted mb-0">
@@ -100,7 +143,7 @@
             </div>
         </div>
 
-        @unless ($isLunas)
+        @unless ($tutupForm)
             <div class="col-12 col-lg-5">
                 <div class="sticky-lg-top" style="top: 1.25rem; z-index: 10;">
                     <div class="card border-0 shadow-sm rounded-4 mb-3">

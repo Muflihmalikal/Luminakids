@@ -33,4 +33,19 @@ enum StatusPembayaran: string
     {
         return $this === self::Lunas;
     }
+
+    public function isMenunggu(): bool
+    {
+        return $this === self::Menunggu;
+    }
+
+    public function isKedaluwarsa(): bool
+    {
+        return $this === self::Kedaluwarsa;
+    }
+
+    public function isGagal(): bool
+    {
+        return $this === self::Gagal;
+    }
 }
