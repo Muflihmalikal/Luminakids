@@ -6,6 +6,7 @@ use App\Enums\StatusPembayaran;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Peserta\SimpanMetodePembayaranRequest;
 use App\Models\Invoice;
+use App\Services\Pembayaran\InvoiceKedaluwarsaService;
 use App\Services\Pembayaran\MetodePembayaranManualService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
@@ -16,6 +17,7 @@ class PembayaranController extends Controller
 {
     public function __construct(
         private readonly MetodePembayaranManualService $metodeService,
+        private readonly InvoiceKedaluwarsaService $kedaluwarsaService,
     ) {}
 
     public function show(Invoice $invoice): View
@@ -23,6 +25,8 @@ class PembayaranController extends Controller
         $invoice->loadMissing('peserta');
         $pemilikUserId = $invoice->peserta?->user_id;
         abort_unless($pemilikUserId !== null && (int) $pemilikUserId === (int) Auth::id(), 403);
+
+        $invoice = $this->kedaluwarsaService->tandaiJikaKedaluwarsa($invoice);
 
         $daftarMetode = $this->metodeService->daftarMetode();
         $metodeAktif = (string) old('metode_pembayaran', $invoice->metode ?? 'qris');
@@ -48,6 +52,7 @@ class PembayaranController extends Controller
             : StatusPembayaran::tryFrom((string) $invoice->status);
 
         $isLunas = $statusEnum?->isLunas() ?? false;
+        $isKedaluwarsa = $statusEnum?->isKedaluwarsa() ?? false;
 
         return view('peserta.pembayaran.show', [
             'invoice' => $invoice,
@@ -59,6 +64,7 @@ class PembayaranController extends Controller
             'statusEnum' => $statusEnum,
             'statusLabel' => $statusEnum?->label() ?? (string) $invoice->status,
             'isLunas' => $isLunas,
+            'isKedaluwarsa' => $isKedaluwarsa,
         ]);
     }
 
@@ -67,6 +73,18 @@ class PembayaranController extends Controller
         $invoice->loadMissing('peserta');
         $pemilikUserId = $invoice->peserta?->user_id;
         abort_unless($pemilikUserId !== null && (int) $pemilikUserId === (int) $request->user()?->id, 403);
+
+        $invoice = $this->kedaluwarsaService->tandaiJikaKedaluwarsa($invoice);
+
+        $statusAwal = $invoice->status instanceof StatusPembayaran
+            ? $invoice->status
+            : StatusPembayaran::tryFrom((string) $invoice->status);
+
+        if ($statusAwal?->isKedaluwarsa()) {
+            return redirect()
+                ->route('peserta.pembayaran.show', $invoice)
+                ->with('error', 'Batas waktu pembayaran sudah lewat. Invoice telah kedaluwarsa.');
+        }
 
         $detail = $this->metodeService->ambilDetailKanal(
             $request->string('metode_pembayaran')->toString(),
@@ -78,11 +96,21 @@ class PembayaranController extends Controller
             : null;
 
         $sudahLunas = false;
+        $sudahKedaluwarsa = false;
 
-        DB::transaction(function () use ($invoice, $detail, &$sudahLunas): void {
-            $statusSekarang = $invoice->status instanceof StatusPembayaran
-                ? $invoice->status
-                : StatusPembayaran::tryFrom((string) $invoice->status);
+        DB::transaction(function () use ($invoice, $detail, $buktiPath, &$sudahLunas, &$sudahKedaluwarsa): void {
+            $terkunci = Invoice::query()
+                ->whereKey($invoice->getKey())
+                ->lockForUpdate()
+                ->first();
+
+            if (! $terkunci) {
+                return;
+            }
+
+            $statusSekarang = $terkunci->status instanceof StatusPembayaran
+                ? $terkunci->status
+                : StatusPembayaran::tryFrom((string) $terkunci->status);
 
             if ($statusSekarang?->isLunas()) {
                 $sudahLunas = true;
@@ -90,11 +118,36 @@ class PembayaranController extends Controller
                 return;
             }
 
-            $invoice->update([
+            if ($statusSekarang === StatusPembayaran::Menunggu && $terkunci->kedaluwarsa_pada && $terkunci->kedaluwarsa_pada->lte(now())) {
+                $terkunci->update(['status' => StatusPembayaran::Kedaluwarsa]);
+                $sudahKedaluwarsa = true;
+
+                return;
+            }
+
+            if ($statusSekarang?->isKedaluwarsa()) {
+                $sudahKedaluwarsa = true;
+
+                return;
+            }
+
+            $payload = [
                 'metode' => $detail['metode'],
                 'status' => StatusPembayaran::Menunggu,
-            ]);
+            ];
+
+            if ($buktiPath !== null) {
+                $payload['bukti_pembayaran'] = $buktiPath;
+            }
+
+            $terkunci->update($payload);
         });
+
+        if ($sudahKedaluwarsa) {
+            return redirect()
+                ->route('peserta.pembayaran.show', $invoice)
+                ->with('error', 'Batas waktu pembayaran sudah lewat. Invoice telah kedaluwarsa.');
+        }
 
         $pesan = $sudahLunas
             ? 'Invoice ini sudah berstatus lunas; perubahan metode tidak mengubah status pembayaran.'
