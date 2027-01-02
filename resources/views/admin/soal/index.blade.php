@@ -6,6 +6,9 @@
 
 @section('page-actions')
     <div class="d-flex gap-2">
+        <a href="{{ route('admin.soal.import') }}" class="btn btn-outline-primary btn-sm rounded-3 px-3 bg-white">
+            <i class="bi bi-upload me-1"></i> Import XLSX
+        </a>
         <button type="button" class="btn btn-outline-secondary btn-sm rounded-3 px-3 bg-white" data-switch-tab="tab-rubrik">
             <i class="bi bi-sliders me-1"></i> Atur Rubrik
         </button>
@@ -430,7 +433,6 @@
 <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
 <script>
 (() => {
-    // Filter & Search
     const cari = document.getElementById('cari');
     const pills = document.querySelectorAll('#filter-kategori .bs-pill');
     const rows = document.querySelectorAll('.baris');
@@ -454,7 +456,6 @@
         terapkanFilter();
     }));
 
-    // Tab Switcher
     const tabBtns = document.querySelectorAll('[data-bs-tab]');
     const showTab = (targetId) => {
         tabBtns.forEach((btn) => {
@@ -468,7 +469,6 @@
     tabBtns.forEach((btn) => btn.addEventListener('click', () => showTab(btn.dataset.bsTab)));
     document.querySelectorAll('[data-switch-tab]').forEach((el) => el.addEventListener('click', () => showTab(el.dataset.switchTab)));
 
-    // Modal Form Soal + Quill Editor
     const modalEl = document.getElementById('modal-soal-form');
     const modalForm = bootstrap.Modal.getOrCreateInstance(modalEl);
     const form = document.getElementById('form-soal-modal');
@@ -519,6 +519,12 @@
         }
     }));
 
+    modalEl.addEventListener('hidden.bs.modal', () => {
+        gambarInput.value = '';
+        previewGambar.src = '';
+        previewGambar.classList.add('d-none');
+    });
+
     const tutupModalAktifLaluBukaForm = () => {
         const openModal = document.querySelector('.modal.show:not(#modal-soal-form)');
         if (openModal) {
@@ -547,6 +553,7 @@
                 isiInput.value = '';
                 pratinjau.innerHTML = '';
                 rubrikInput.value = '';
+                previewGambar.src = '';
                 previewGambar.classList.add('d-none');
                 opsiInputs.forEach((i) => i.value = '');
                 kunciChecks.forEach((c) => c.checked = false);
@@ -567,6 +574,7 @@
                     previewGambar.src = data.gambar_url;
                     previewGambar.classList.remove('d-none');
                 } else {
+                    previewGambar.src = '';
                     previewGambar.classList.add('d-none');
                 }
                 opsiInputs.forEach((inp, idx) => inp.value = data.opsi[idx] ?? '');
@@ -578,16 +586,22 @@
         });
     });
 
-    // Inisialisasi awal (jika ada error validasi, buka ulang modal dengan isi lama)
     if (isiInput.value) {
         editor.clipboard.dangerouslyPasteHTML(isiInput.value);
         sinkronEditor();
     }
     aturTipe();
-
-    @if ($hasErrors)
-        modalForm.show();
-    @endif
 })();
 </script>
+
+@if ($hasErrors)
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const modalEl = document.getElementById('modal-soal-form');
+    if (modalEl && window.bootstrap) {
+        bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    }
+});
+</script>
+@endif
 @endpush

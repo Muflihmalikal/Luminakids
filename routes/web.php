@@ -153,6 +153,10 @@ Route::middleware(['auth', CekPeran::class.':'.Peran::Admin->value.',pembuat_soa
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
+        Route::get('/soal/import', [SoalController::class, 'importForm'])->name('soal.import');
+        Route::get('/soal/import/template', [SoalController::class, 'downloadTemplate'])->name('soal.import.template');
+        Route::post('/soal/import', [SoalController::class, 'import'])->name('soal.import.store');
+
         Route::resource('soal', SoalController::class)->except('show')->parameters(['soal' => 'soal']);
     });
 

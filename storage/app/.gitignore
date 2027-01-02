@@ -2,3 +2,6 @@
 !private/
 !public/
 !.gitignore
+
+!templates/
+!templates/contoh-soal.xlsx
