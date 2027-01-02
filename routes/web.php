@@ -3,6 +3,7 @@
 use App\Enums\Peran;
 use App\Http\Controllers\Admin\KategoriController;
 use App\Http\Controllers\Admin\KoreksiController;
+use App\Http\Controllers\Admin\PembayaranController as AdminPembayaranController;
 use App\Http\Controllers\Admin\SoalController;
 use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\LoginController;
@@ -16,9 +17,9 @@ use App\Http\Controllers\Peserta\PembayaranController;
 use App\Http\Controllers\Peserta\PendaftaranController;
 use App\Http\Controllers\Peserta\SkorController;
 use App\Http\Controllers\Publik\KategoriController as PublikKategoriController;
+use App\Http\Controllers\Ujian\AuditLogController;
 use App\Http\Controllers\Ujian\PersiapanController;
 use App\Http\Controllers\Ujian\UjianController;
-use App\Http\Controllers\Ujian\AuditLogController;
 use App\Http\Middleware\CekPeran;
 use App\Http\Middleware\CekSesiUjian;
 use App\Models\Kategori;
@@ -138,6 +139,14 @@ Route::middleware(['auth', CekPeran::class.':'.Peran::Admin->value])
         Route::post('/kategori', [KategoriController::class, 'store'])->name('kategori.store');
         Route::put('/kategori/{kategori}', [KategoriController::class, 'update'])->name('kategori.update');
         Route::patch('/kategori/{kategori}/toggle-aktif', [KategoriController::class, 'toggleAktif'])->name('kategori.toggle-aktif');
+
+        Route::get('/pembayaran', [AdminPembayaranController::class, 'index'])->name('pembayaran.index');
+        Route::get('/pembayaran/{invoice}', [AdminPembayaranController::class, 'show'])
+            ->whereNumber('invoice')
+            ->name('pembayaran.show');
+        Route::post('/pembayaran/{invoice}/tindak-lanjut', [AdminPembayaranController::class, 'tindakLanjut'])
+            ->whereNumber('invoice')
+            ->name('pembayaran.tindak-lanjut');
 
         Route::get('/koreksi', [KoreksiController::class, 'index'])->name('koreksi.index');
         Route::get('/koreksi/{sesi}', [KoreksiController::class, 'show'])
